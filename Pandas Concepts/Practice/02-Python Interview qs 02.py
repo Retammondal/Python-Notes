@@ -913,3 +913,5 @@ print(longest_alternate([1, -2, 3, -4, -5, 6]))
 # ? Problem : Have to follow if 0 is coming streak will be 0; 
 # ? [0] -> 0 
 # ? [1] -> 1 (Non Zero streak will be 1)
+# solved
+
