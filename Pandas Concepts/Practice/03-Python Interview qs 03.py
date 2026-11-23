@@ -313,3 +313,181 @@ def long_every_ele_subarray(arr):
             if freq[left_value] == 0:
                 del freq[left_value]
             left += 1
+
+print("----------------------6-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given a string, find the character that appears consecutively the maximum number of times.
+# If multiple characters have the same maximum run length, return the one whose longest run occurs first.
+#
+# Input:
+# "aaabbccccdd"
+#
+# Output:4,c
+# --------------------------------------------------------------------------------------------
+def longest_repeat(arr):
+    curr_run = 1
+    max_chr = None
+    max_run = 1
+    for i in range(1,len(arr)):
+        if arr[i] == arr[i-1]:
+            curr_run += 1
+            if curr_run > max_run:  # Strictly '>' preserves the first occurrence on ties
+                max_run = curr_run
+                max_chr = arr[i]
+        else:
+            curr_run = 1
+
+
+    return (max_run,max_chr)
+print(longest_repeat("aaabbccccdd"))
+print(longest_repeat("aaaabbccccdd"))       # Output: (4, 'a') -> tie handled!
+
+print("----------------------7-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Did own also but got a good method also)
+# Problem: Given two strings,
+# determine whether the second string can be obtained by rotating the first string.
+#
+# Input:
+# s1 = "water"
+# s2 = "terwa"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# Method 1 :
+def is_rotate(str1,str2):
+    i = 0
+    ans = False
+
+    # EDGE CASES
+    if len(str1) != len(str2):
+        return False
+    if str1 == str2:
+        return True
+
+    while i < len(str1):
+        part1 = str1[:i]
+        part2 = str1[i:]
+        if part2+part1 == str2:
+            ans = True 
+            break
+        i += 1
+    return ans
+
+print(is_rotate('water', 'terwa'))
+print(is_rotate('water', 'trewa'))
+print(is_rotate('', ''))
+# Adding two cases prematurely...if both strings are equal in first...then obviously True
+# If both's length are not equal they will obviously False always
+
+# -------------------------------------------------------------------
+# Method 2 : More Simplest method is sort and check if they both are equal
+# ❌ Wrong : It will fail as it will not take the cases of unordered
+def is_rotate(str1,str2):
+    ans = False
+    if len(str1) != len(str2):
+        return False
+
+    # str1.sort()
+    # str2.sort()               # ! THis doen't work for Strings
+    str1 = sorted(str1)
+    str2 = sorted(str2)
+
+    if str1 == str2:
+        return True
+
+print(is_rotate('water', 'terwa'))
+print(is_rotate('water', 'trewa'))          # True❌ False✅
+print(is_rotate('', '')) 
+
+# -------------------------------------------------------------------------
+# * Method 2 : Simplest Method (Mentos Zindagi)
+# Check if str2 present in str1str1; e.g., waterwater; terwa yes it will be present and will take all circular cases
+def is_rotate(str1,str2):
+    if len(str1) == len(str2) and str2 in (str1+str1):
+        return True
+    else:
+        return False
+print(is_rotate('water', 'terwa'))
+print(is_rotate('water', 'trewa'))
+print(is_rotate('', ''))
+
+
+# METHOD 1: Using String Slicing + Loop
+# Logic: Try every possible rotation by splitting the string
+# into two parts and swapping their positions.
+# Time: O(n²) | Space: O(n)
+
+# METHOD 2: Using String Concatenation
+# Logic: Concatenate str1 with itself. If str2 exists inside
+# the concatenated string and both lengths match, it's a rotation.
+# Time: O(n) average | Space: O(n)
+
+print("----------------------8-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given a string, determine whether every character appears exactly once.
+# Give most simplified Version -- One Line
+# --------------------------------------------------------------------------------------------
+string = "retam"
+string_set = set(string)
+print("Yes" if len(string)==len(string_set) else "No")
+
+print("----------------------9-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given a string, find the longest proper prefix that is also a suffix.
+# The complete string itself is not allowed as the answer.
+#
+# Input:
+# "abcab"
+# --------------------------------------------------------------------------------------------
+def longest_suffix_prefix(string):
+    i = 0
+    longest = 0
+    while i < len(string)-1:            # why -1 we dont need to check for whole that's why
+        if string[:i+1] == string[-(i+1):]:
+            longest = i + 1
+        i += 1
+    return longest
+print(longest_suffix_prefix("abcab"))
+print(longest_suffix_prefix("abcababcab"))
+print(longest_suffix_prefix("a"))
+print(longest_suffix_prefix(""))
+
+# But this is very complex
+
+# ------------------------------------------------------------------------
+# ! Doubt
+def longest_suffix_prefix_kmp(s):
+    n = len(s)
+    # lps[i] stores the length of the longest proper prefix of s[0..i]
+    # that is also a suffix of s[0..i]. lps[0] is always 0.
+    lps = [0] * n
+    
+    # 'length' tracks the length of the current matching prefix-suffix
+    # (and also points to the next character in the prefix to compare)
+    length = 0
+    
+    # 'i' scans through the string from index 1 to n - 1
+    i = 1
+
+    while i < n:
+        # Case 1: Characters match -> extend the current prefix-suffix
+        if s[i] == s[length]:
+            length += 1
+            lps[i] = length
+            i += 1
+            
+        # Case 2: Mismatch -> fall back or move on
+        else:
+            if length != 0:
+                # Fall back to the previous longest valid prefix-suffix inside
+                # the portion we already matched. Do NOT increment 'i' yet;
+                # we will re-test s[i] against this shorter prefix on the next loop.
+                length = lps[length - 1]
+            else:
+                # No active prefix match at all -> record 0 and move to next char
+                lps[i] = 0
+                i += 1
+
+    # The last entry in lps holds the answer for the entire string
+    return lps[-1] if n > 0 else 0
