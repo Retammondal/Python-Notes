@@ -491,3 +491,278 @@ def longest_suffix_prefix_kmp(s):
 
     # The last entry in lps holds the answer for the entire string
     return lps[-1] if n > 0 else 0
+
+print("----------------------10-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given a string and an integer K,
+# count the total number of possible contiguous substrings of length exactly K.
+#
+# Input:
+# s = "abcdef"
+# K = 3
+#
+# Output: 4
+# --------------------------------------------------------------------------------------------
+# Mathematical 
+# First one will be first 3 letter.., rest letter (6-3) will have another options
+# => Total Options = (6-3) + 1
+s = 'abcdef'
+def possible_substring(s, k):
+    if k <= 0 or k > len(s):
+        return 0
+    total_options = (len(s) - k) + 1
+    return total_options
+print(possible_substring(s,3))
+print(possible_substring(s,8))
+print(possible_substring(s,-4))
+
+# ---------------------------------------------------------------------
+# BruteForce
+def possible_substring(s, k):
+    if k <= 0 or k > len(s):
+        return 0
+
+    count = 0
+    for i in range(len(s)-k+1):
+        substring = s[i:i+k]
+        count += 1
+    return count
+print(possible_substring(s,3))
+print(possible_substring(s,8))
+print(possible_substring(s,-4))
+
+print("----------------------11-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem: Given an array of positive integers,
+# count the number of pairs of elements at different indices
+# whose sum is a power of two.
+#
+# Input:
+# [1, 1, 2, 3, 5]
+#
+# Output: 4 (0, 1), (0, 3), (1, 3), (3, 4)
+# --------------------------------------------------------------------------------------------
+# What it means power of two means --
+# 1 + 1 = 2     # 2^1 ✅
+# 1 + 3 = 4     # 2^2 ✅
+# 3 + 5 = 8     # 2^3 ✅
+# 7 + 9 = 16    # 2^4 ✅
+
+def pair_find(arr):
+    count = 0
+    pairs = []
+    for i in range(len(arr)):
+        for j in range(i+1,len(arr)):
+            sum_two = arr[i] + arr[j]
+            if sum_two > 0 and (sum_two & (sum_two - 1)) == 0:
+                count += 1
+                pairs.append((i,j))
+    return pairs, count
+print(pair_find([1, 1, 2, 3, 5]))
+
+# ! How to find the total is power of two or, not?
+# -----------------------------------------------------------------------------------------
+# * Concept : Checking Power of Two in O(1) using Brian Kernighan's Bit Trick
+# -----------------------------------------------------------------------------------------
+# Syntax : n>0 and (n & n-1) == 0 ------> Condition for to be Power of two
+# 1. Core Binary Observation:
+#    - In base-2 (binary), every power of two has EXACTLY ONE '1' bit:
+#        2^0 = 1  -> 0001
+#        2^1 = 2  -> 0010
+#        2^2 = 4  -> 0100
+#        2^3 = 8  -> 1000
+#        2^4 = 16 -> 10000
+#    - Any positive integer that is NOT a power of two contains two or more '1' bits
+#      (e.g., 6 -> 0110, 10 -> 1010).
+#
+# 2. The Trick: `n & (n - 1)` (Brian Kernighan's Algorithm):
+#    - Subtracting 1 (`n - 1`) always flips the RIGHTMOST '1' bit of `n` to '0', and turns
+#      all trailing '0's after it into '1's. All bits to the left remain untouched.
+#    - Performing Bitwise AND (`&`) between `n` and `n - 1` therefore erases ONLY the
+#      lowest set '1' bit of `n`.
+#    - If `n` had only ONE '1' bit to begin with, erasing it leaves `0`.
+#
+#       Dry Run A: Power of Two (n = 8)
+#           n     = 1000  (8)
+#           n - 1 = 0111  (7)
+#           ----------------
+#           &     = 0000  (0)  -> Only one '1' bit existed -> True
+#
+#       Dry Run B: Not a Power of Two (n = 6)
+#           n     = 0110  (6)
+#           n - 1 = 0101  (5)
+#           ----------------
+#           &     = 0100  (4)  -> Higher '1' bit survived -> False
+#
+# 3. Why `n > 0` is Mandatory:
+#    - For n = 0: `0 & (0 - 1)` evaluates to `0 & -1 = 0`, causing a false positive!
+#    - For n < 0: Negative numbers are never powers of two (2^x is always > 0).
+#    - In two's complement, the most negative number (-2^31) also has a single '1' bit,
+#      so `n > 0` blocks both zero and negative edge cases safely.
+#
+# 4. Complexity:
+#    - Time Complexity : O(1) — Single bitwise AND and comparison (no loops or divisions).
+#    - Space Complexity: O(1) — Constant memory.
+# -----------------------------------------------------------------------------------------
+
+print("----------------------12-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Method 1 done by me)
+# Problem: Given an array and an integer K,
+# find the length of the longest contiguous subarray
+# in which the difference between the maximum and minimum elements is at most K.
+#
+# arr = [8, 2, 4, 7]
+# K = 4
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# Now for the track of maximum and minimum we can also first create array then get max,min
+# But i will get it in during process for less complexity
+def longest_subarray(arr, k):
+    left = 0
+    max_len = 0
+
+    for right in range(len(arr)):
+        max_ele = max(arr[left:right+1])
+        min_ele = min(arr[left:right+1])
+
+        while max_ele - min_ele > k:
+            left += 1
+            max_ele = max(arr[left:right+1])
+            min_ele = min(arr[left:right+1])
+
+        max_len = max(max_len, right - left + 1)
+
+    return max_len
+print(longest_subarray([8, 2, 4, 7], 4))
+print(longest_subarray([7], 0))
+print(longest_subarray([10, 1, 2, 4, 7, 2], 5))
+
+# -------------------------------------------------------
+# Method 2 :
+def longest_subarray_bruteforce(arr,k):
+    n = len(arr)
+    max_len = 0
+
+    for i in range(n):
+        current_min = arr[i]
+        current_max = arr[i]
+        for j in range(i,n):
+            current_min = min(current_min, arr[j])
+            current_max = max(current_max, arr[j])
+
+            if current_max - current_min <= k:
+                max_len = max(max_len, j-i+1)
+            else:
+                break           # Why the break needed? - if > k then no need to check ahead
+    return max_len
+print(longest_subarray_bruteforce([8, 2, 4, 7], 4))
+print(longest_subarray_bruteforce([7], 0))
+print(longest_subarray_bruteforce([10, 1, 2, 4, 7, 2], 5))
+
+# METHOD 1: Sliding Window + Recalculating Min/Max
+# Logic: Expand the window, track maximum and minimum, and
+# shrink from the left when their difference exceeds K.
+# Recalculate min and max after shrinking.
+# Time: O(n²) | Space: O(1)
+
+# METHOD 2: Brute Force (Nested Loops)
+# Logic: Generate every possible subarray while maintaining
+# its minimum and maximum. Stop when max - min exceeds K.
+# Time: O(n²) | Space: O(1)
+
+print("----------------------13-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given an array, count how many elements are strictly greater than every element appearing before them.
+# The first element is always counted.
+#
+# Input:
+# [3, 5, 2, 8, 6, 10]
+#
+# Output: 4 (3,5,8,10)
+# --------------------------------------------------------------------------------------------
+def appearing_element(arr):
+    output = [arr[0]]           # It will by default added
+    for i in range(1, len(arr)):
+        if max(arr[:i]) < arr[i]:
+            output.append(arr[i])
+    return len(output)
+print(appearing_element([3, 5, 2, 8, 6, 10]))       # 4
+print(appearing_element([3, 5, 5, 8]))              # 3
+# ! Issue : Got problem in Duplicate elements
+# Solved...
+# ! Problem : Slicing and calling max is too much complexity
+
+# -------------------------------------------------------------------
+# Method 2 :
+def appearing_element(arr):
+    output = [arr[0]]
+    max_ele = arr[0]
+    for i in range(1,len(arr)):
+        if arr[i] == max_ele:
+            continue
+        elif arr[i] > max_ele:
+            max_ele = arr[i]
+            output.append(arr[i])
+    return len(output)
+print(appearing_element([3, 5, 2, 8, 6, 10]))       # 4
+print(appearing_element([3, 5, 5, 8]))              # 3
+
+print("----------------------14-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem: Given a string, find the length of the longest contiguous substring
+# that does not contain any repeated character.
+#
+# Input:
+# "abcabcbb"
+#
+# Output:
+# "abc"
+# --------------------------------------------------------------------------------------------
+def longest_substring(s):
+    left = 0
+    max_len = 0
+
+    substring = ""
+    for right in s:
+        substring += right
+        while left <= len(s) and s[left] in substring[1:]:
+            substring = substring[1:]
+            left += 1
+
+    # Problem : Getting out the last occurances
+    for right_num in substring[::-1]:
+        if right_num in substring[:-1]:
+            substring = substring[:-1]
+        else:
+            break
+  
+
+    return len(substring)
+print(longest_substring("abcabcbb"), "Wrong")  # 3 ("abc")
+print(longest_substring("pwwkew"), "Wrong")    # 3 ("wke")
+print(longest_substring("abcdefaa"), "Wrong")  # 6 ("abcdef")
+# ! Wrong : 
+# What if repetation happens in between....here we can't apply 'Variable Sliding Window' Rule ❌❌
+
+# -----------------------------------------------------------------
+# We will add the new letter untill it's not present in current substring
+def longest_substring(s):
+    seen = set()
+    left = 0
+    max_len = 0
+
+    for right in range(len(s)):
+        # Shrink from the left untill the incoming character is no longer duplicate
+        while s[right] in seen:
+            seen.remove(s[left])
+            left += 1
+        seen.add(s[right])
+        max_len = max(max_len, right-left+1)
+    return max_len
+print(longest_substring("abcabcbb"))  # 3 ("abc")
+print(longest_substring("pwwkew"))    # 3 ("wke")
+print(longest_substring("abcdefaa"))  # 6 ("abcdef")

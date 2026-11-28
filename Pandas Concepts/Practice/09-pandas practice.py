@@ -161,3 +161,27 @@ df_sorted = df.sort_values(
     ascending=[True, False]
 )
 print(df_sorted)
+
+# ================================================================================
+print("----------------------8---------------------------")
+data = {
+    "Employee_ID": [101, 102, 101,101],
+    "Name": ["Rahul", "Priya", "Rahul", "Rahul"],
+    "Salary": [40000, 50000, 45000, 45000]
+}
+data = pd.DataFrame(data)
+print(data)
+
+# Ques : % of Duplicate Rows?
+total_duplicates = data.duplicated(keep=False).sum()                # Why Keep=False?
+duplicate_perc = total_duplicates * 100/len(data)                   # We need all Ocurrances..
+print("Duplicate %", duplicate_perc)
+
+# Ques : How much % of IDs are duplicate?
+total_duplicate_ids = data.duplicated(subset=["Employee_ID"], keep=False).sum()
+duplicate_perc = total_duplicate_ids * 100/len(data)
+print("Duplicate % ID", duplicate_perc)
+
+# Ques : Give the updated DataFrame with removing all the Duplicates ID (But keep the last one)?
+clean_df = data.drop_duplicates(subset=["Employee_ID"], keep='last')
+print(clean_df)
