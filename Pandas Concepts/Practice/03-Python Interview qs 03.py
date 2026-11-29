@@ -456,23 +456,23 @@ print(longest_suffix_prefix(""))
 # But this is very complex
 
 # ------------------------------------------------------------------------
-# ! Doubt
+# * VVI
+# * Thinking : 
+# We will grow our exisiting Window slowly from right --> and check if this string has any valid prefix=suffix
 def longest_suffix_prefix_kmp(s):
     n = len(s)
-    # lps[i] stores the length of the longest proper prefix of s[0..i]
-    # that is also a suffix of s[0..i]. lps[0] is always 0.
-    lps = [0] * n
+    lps = [0] * n                           # lps[i] stores the length of the longest proper prefix of s[0..i]
+                                            # that is also a suffix of s[0..i]. lps[0] is always 0.
+
+    length = 0                              # 'length' tracks the length of the current matching prefix-suffix
+                                            # (and also points to the next character in the prefix to compare)
     
-    # 'length' tracks the length of the current matching prefix-suffix
-    # (and also points to the next character in the prefix to compare)
-    length = 0
-    
-    # 'i' scans through the string from index 1 to n - 1
-    i = 1
+    i = 1                                   # 'i' scans through the string from index 1 to n - 1
+                                            # Why 1? => We will start the window from first 2
 
     while i < n:
         # Case 1: Characters match -> extend the current prefix-suffix
-        if s[i] == s[length]:
+        if s[i] == s[length]:               # Here i = end of suffix; length = end of valid prefix
             length += 1
             lps[i] = length
             i += 1
@@ -480,18 +480,21 @@ def longest_suffix_prefix_kmp(s):
         # Case 2: Mismatch -> fall back or move on
         else:
             if length != 0:
-                # Fall back to the previous longest valid prefix-suffix inside
-                # the portion we already matched. Do NOT increment 'i' yet;
-                # we will re-test s[i] against this shorter prefix on the next loop.
-                length = lps[length - 1]
+                length = lps[length - 1]    # Fall back to the previous longest valid prefix-suffix inside
+                                            # the portion we already matched. Do NOT increment 'i' yet;
+                                            # we will re-test s[i] against this shorter prefix on the next loop.
+            
             else:
-                # No active prefix match at all -> record 0 and move to next char
-                lps[i] = 0
+                lps[i] = 0                  # No active prefix match at all -> record 0 and move to next char
                 i += 1
 
     # The last entry in lps holds the answer for the entire string
     return lps[-1] if n > 0 else 0
 
+print(longest_suffix_prefix_kmp("abcab"))
+print(longest_suffix_prefix_kmp("abcababcab"))
+print(longest_suffix_prefix_kmp("a"))
+print(longest_suffix_prefix_kmp(""))
 print("----------------------10-----------------------")
 # --------------------------------------------------------------------------------------------
 # Problem: Given a string and an integer K,

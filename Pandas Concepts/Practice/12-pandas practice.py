@@ -185,3 +185,7 @@ print("Duplicate % ID", duplicate_perc)
 # Ques : Give the updated DataFrame with removing all the Duplicates ID (But keep the last one)?
 clean_df = data.drop_duplicates(subset=["Employee_ID"], keep='last')
 print(clean_df)
+
+
+# ================================================================================
+print("----------------------9---------------------------")

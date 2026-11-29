@@ -63,3 +63,50 @@ print(df_test["Name"].unique())
 
 # df_test["Name"] = df_test["Name"].str.lstrip()
                                # Strips whitespace from the LEFT side only
+
+
+# --------------------------------------------------
+# 5. STRIPPING MULTIPLE COLUMNS AT ONCE (MANUAL vs LOOP)
+# When multiple string columns have extra spaces, looping over df.columns
+# avoids repetitive column-by-column code.
+
+multi_data = {
+    "Name": [" Rahul ", " Priya ", " Amit "],
+    "City": [" Nagpur ", " Mumbai ", " Pune "],
+    "Branch": [" CSE ", " IT ", " ECE "]
+}
+
+df = pd.DataFrame(multi_data)
+print(df)
+
+# Quest : Multiple columns have extra spaces. How to clean all of them?
+
+# Method 1: Manual (Column by Column)
+df_clean = df.copy()           # Copy to avoid modifying original DataFrame
+df_clean["Name"] = df["Name"].str.strip()
+df_clean["City"] = df["City"].str.strip()
+df_clean["Branch"] = df["Branch"].str.strip()
+print(df_clean)                # Works, but tedious for large DataFrames
+
+# Method 2: Using a Loop (Scalable Approach)
+col_to_clean = df.columns      # Gets all column names as an Index object
+print(col_to_clean)
+
+for col in col_to_clean:       # Iterates through every column and strips it
+    df[col] = df[col].str.strip()
+print(df)
+
+
+# --------------------------------------------------
+# 6. COLLAPSING EXTRA INTERNAL SPACES (split + join)
+# .strip() only removes spaces at the start and end — NOT between words.
+# Combine .split() and " ".join() to normalize multiple spaces into one.
+
+# Quest : Convert "Rahul       Sharma" into "Rahul Sharma"?
+name = "Rahul       Sharma"
+
+update_name = " ".join(name.split())
+                               # name.split() breaks text into ['Rahul', 'Sharma']
+                               # ignoring all extra whitespace; " ".join() joins
+                               # them back with a single space.
+print(update_name)             # Output: Rahul Sharma
