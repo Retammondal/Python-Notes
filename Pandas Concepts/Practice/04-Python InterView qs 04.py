@@ -539,3 +539,199 @@ def subarr_find(arr,k):
     print(subarray_count)
 print(subarr_find([10, 5, 2, 6], 100))
 
+print("----------------------12-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Learnt New concept of sorted(), dict(sorted()), sorted of tuple)
+# Problem: Given an array, find the element having the second-highest frequency.
+# If two elements have the same frequency, return the smaller element.
+#
+# Input: [4, 4, 2, 2, 2, 7, 7, 5]
+# --------------------------------------------------------------------------------------------
+def second_high_freq(arr):
+    freq = {}
+    for num in arr:
+        freq[num] = freq.get(num,0) + 1
+    # sorted_freq = dict(sorted(freq.items(), key=lambda x:x[1], reverse=True))       # freq.items() ==> [(a,3),(b,2),...]
+    sorted_freq = sorted(freq.items(), key=lambda x:(-x[1],x[0]))
+    max_freq = sorted_freq[0][1]                # Obviously first one will be max...now lower than this max will be ans
+
+    for num,count in sorted_freq:
+        if count < max_freq:
+            return num
+    return None
+print(second_high_freq([4, 4, 2, 2, 2, 7, 7, 5]))  # 4
+print(second_high_freq([1, 1, 2, 2, 3]))           # 3
+print(second_high_freq([1, 1, 2, 2]))              # None
+print(second_high_freq([5, 5, 5]))                 # None
+
+print("----------------------13-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given an array, print all elements that appear exactly two times.
+#
+# Input: [1, 2, 3, 2, 4, 5, 1, 6]
+# OUtput: [1,2]
+# --------------------------------------------------------------------------------------------
+from collections import Counter
+arr = [1, 2, 3, 2, 4, 5, 1, 6]
+
+freq = Counter(arr)
+result = []
+for num,count in freq.items():
+    if count == 2:
+        result.append(num)
+print(freq)
+print(result)
+
+print("----------------------14-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given an array and an integer K,
+# select K elements such that the difference between the largest and smallest selected elements is minimum.
+#
+# Input: [7, 3, 2, 4, 9, 12, 56]
+# K = 3
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# Use window
+# ❌ Wrong ! Here I am using Contiguous subarray but according to question it can be from anywhere..
+def selection(arr,k):
+    window = arr[:k]
+    max_ele = max(window)
+    min_ele = min(window)
+    diff = max_ele - min_ele
+    
+    for right in range(k,len(arr)):
+        window.append(arr[right])
+        window.pop(0)
+        max_ele = max(window)
+        min_ele = min(window)
+        diff = min(diff, max_ele - min_ele)
+    return diff
+
+print(selection([7, 3, 2, 4, 9, 12, 56], 3), "Wrong")  # 2
+print(selection([10, 1, 100, 2, 50, 3], 3), "Wrong")   # 2
+# ------------------------------------------------------------
+# ✅ Method 2 : Sort and use Window
+def selection(arr,k):
+    arr.sort()
+    minimum = float('inf')
+
+    for i in range(len(arr) -k +1):
+        difference = arr[i+k-1] - arr[i]
+        minimum = min(minimum, difference)
+    return minimum
+print(selection([7, 3, 2, 4, 9, 12, 56], 3))  # 2
+print(selection([10, 1, 100, 2, 50, 3], 3))   # 2
+
+print("----------------------15-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI(Learnt about the forgiveness of Slicing)
+# Problem: Rearrange the array so that positive and negative numbers appear alternately,
+# starting with a positive number.
+# Preserve the original relative order of positive and negative numbers.
+# If one group has extra elements, place them at the end.
+#
+# Input: [1, 2, -3, -4, 5, -6, 7]
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+def relative_order(arr):
+    pos_num = [i for i in arr if i>=0]
+    neg_num = [i for i in arr if i<0]
+    result = []
+    
+    for i,j in zip(pos_num,neg_num):                # ** ZIP is also very forgivefull...if one is great length
+        result.extend([i,j])                        # It will iterate only upto smaller possible
+    
+    k = min(len(pos_num), len(neg_num))             # * Note : I was doubtful as Slice will give error 
+    result.extend(pos_num[k:])                      # * If the index is not present
+    result.extend(neg_num[k:])                      # ** Slicing is Python in very Forgivefull...and give [] if no present
+
+    return result
+print(relative_order([1, 2, -3, -4, 5, -6, 7]))
+
+
+print("----------------------16-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Find the length of the longest sequence of consecutive integers present in the array.
+# The numbers do not need to be adjacent in the original array.
+#
+# Input: [100, 4, 200, 1, 3, 2]
+# Output: 4 (1,2,3,4)
+# --------------------------------------------------------------------------------------------
+# Method 1 :
+def consecutive_integer(arr):
+    if not arr:
+        return 0
+    nums = sorted(set(arr))                 # Set is taken to counter the Duplicates
+    count = 1
+    max_count = 1
+    for i in range(1,len(nums)):
+        if nums[i] == nums[i-1] + 1:
+            count += 1
+        else:
+            count = 1
+        max_count = max(max_count, count)
+    return max_count
+print(consecutive_integer([100, 4, 200, 1, 3, 2]))  # 4
+print(consecutive_integer([1, 2, 3, 4]))            # 4
+print(consecutive_integer([1, 2, 2, 3]))            # 3
+print(consecutive_integer([5]))                     # 1
+print(consecutive_integer([]))                      # 0
+
+# --------------------------------------------------------------
+# Method 2 :
+def consecutive_integer(arr):
+    nums = set(arr)
+    max_count = 0
+    for num in nums:
+        if num-1 not in nums:
+            current = num
+            length = 1
+            while current+1 in nums:
+                current += 1
+                length += 1
+            max_count = max(max_count, length)
+    return max_count
+print(consecutive_integer([100, 4, 200, 1, 3, 2]))  # 4
+print(consecutive_integer([1, 2, 3, 4]))            # 4
+print(consecutive_integer([1, 2, 2, 3]))            # 3
+print(consecutive_integer([5]))                     # 1
+print(consecutive_integer([]))                      # 0
+
+# METHOD 1: Using Sorting + Set
+# Logic: Remove duplicates, sort the numbers, then count
+# consecutive elements by comparing adjacent values.
+# Time: O(n log n) | Space: O(n)
+
+# METHOD 2: Using Set + Sequence Start
+# Logic: Start counting only when num-1 is not present in the set.
+# Continue counting while the next consecutive number exists.
+# Time: O(n) average | Space: O(n)
+
+print("----------------------17-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Find the element whose value is closest to the average of all array elements.
+# If there is a tie, return the smaller element.
+#
+# Input: [2, 4, 6, 8]
+#
+# Output: average = 5 ; closest is 4,6 -- 4(ans)
+# --------------------------------------------------------------------------------------------
+def closest_avg(arr):
+    if not arr:
+        return None
+    avg = sum(arr)/len(arr)
+    prev_smallest_ele = float('inf')
+    prev_diff = float('inf')
+    for ele in arr:
+        current_diff = abs(ele-avg)
+        if prev_diff > current_diff:
+            prev_diff = current_diff
+            prev_smallest_ele = ele
+        elif prev_diff == current_diff:
+            prev_smallest_ele = min(prev_smallest_ele, ele)
+    return prev_smallest_ele
+
+    
+print(closest_avg([2, 4, 6, 8]))
