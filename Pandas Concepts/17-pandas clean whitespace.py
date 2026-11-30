@@ -110,3 +110,29 @@ update_name = " ".join(name.split())
                                # ignoring all extra whitespace; " ".join() joins
                                # them back with a single space.
 print(update_name)             # Output: Rahul Sharma
+
+# --------------------------------------------------
+# 7. COLLAPSING INTERNAL SPACES IN PANDAS SERIES
+# Apply internal space normalization across an entire DataFrame column using
+# either chained .str.split().str.join() or Regular Expressions (.str.replace).
+
+space_data = {
+    "Name": [
+        "Rahul      Sharma",
+        "Priya   Verma",
+        "Amit  Kumar"
+    ]
+}
+
+df = pd.DataFrame(space_data)
+print(df)
+
+# Quest : Normalize multiple spaces between words across a Series?
+df["Name2"] = df["Name"].str.split().str.join(" ")
+                               # Method 1: Splits each string on whitespace into a
+                               # list of words, then rejoins with a single space.
+
+df["Name3"] = df["Name"].str.replace(r"\s+", " ", regex=True)
+                               # Method 2: regex \s+ (multiple spaces) --> " "
+                               # (single space). regex => Regular Expression.
+print(df)

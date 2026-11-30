@@ -252,3 +252,290 @@ def max_chunks(arr):
             chunks += 1
     return chunks
 print(max_chunks([1, 0, 2, 3, 4]))
+
+print("----------------------6-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Interval Type Question + Key sorting Approach)
+# Problem statement: Given a list of intervals representing activities,
+# select the maximum number of activities that can be performed without overlapping.
+#
+# Assume an activity ending at time 3 can be followed by another activity starting at time 3.
+#
+# Input:
+# intervals = [[1,3], [2,4], [3,5], [5,7]]
+#
+# Output: 3 -- [1,3],[3,5],[5,7]
+# --------------------------------------------------------------------------------------------
+# Thinking loop over intervals and preserve the last and check if for next it >= preserved interval
+def max_activity(intervals):
+    intervals.sort(key=lambda x:x[1])       # Sort the intervals based on finishing time
+
+    last_end = float('-inf')                # Ending of previous Activity
+    count = 0
+    selected = []                           
+
+    for start,end in intervals:
+        if start >= last_end:               # IF the starting time of new >= last intervals finish
+            selected.append([start,end])    # add else skip
+            last_end = end
+            count += 1
+        else:
+            continue
+
+    return (count, selected)
+# ! Problem : Not considering the Sort by End time
+# * Solution : To maximize the number of activities, you must always pick the valid activity that finishes earliest, 
+# * leaving the most time available for subsequent activities.
+
+print(max_activity([[1,3], [2,4], [3,5], [5,7]]))
+print(max_activity([[1, 10], [2, 3], [4, 5]]))
+
+print("----------------------7-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Thinking came in mind, but Coding Can't apply)
+# Problem statement: Given a string,
+# divide it into as many parts as possible such that each character appears in at most one part.
+# Return the lengths of these parts.
+#
+# Input:
+# s = "ababcbacadefegdehijhklij"
+#
+# Output: "ababcbaca" "defegde" "hijhklij"
+# --------------------------------------------------------------------------------------------
+# For first ch -- wherever it's last occurance have to split there
+#   In this range if any other ch is present outside we have to include that range also in current range
+
+def max_string(s):
+    last_position = {}
+    for i,ch in enumerate(s):           # Iterating through string and getting last position of each character
+        last_position[ch] = i
+    
+    answer = []
+
+    start = 0                           # Starting and ending of the New String
+    end  = 0
+
+    for i,ch in enumerate(s):
+        end = max(end, last_position[ch])       # whichever is far will be taken in count
+
+        if i == end:
+            answer.append(end-start+1)          # When iteration comes to end ... add lenght of string to ans
+            start = i + 1                       # Redefine start from next index (New String)
+    return answer
+print(max_string("ababcbacadefegdehijhklij"))
+
+print("----------------------8-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem statement: You are given two strings, order and s.
+#
+# The characters in order define the required relative order of characters in s.
+# Rearrange s so that characters appearing earlier in order also appear earlier in the result.
+#
+# Characters not present in order can appear anywhere after the ordered characters.
+#
+#
+# Input:
+# order = "cba"
+# s = "abcd"
+#
+# Output: cbad
+# --------------------------------------------------------------------------------------------
+# Method :
+# Assuming : Neither s nor order contains repeated characters.
+def order_arrange(order,s):
+    updated_s = ""
+    for ch in order:
+        if ch in s:
+            updated_s += ch
+        else:
+            continue
+    for ch in s:
+        if ch not in updated_s:
+            updated_s += ch
+    return updated_s
+print(order_arrange('cba','abcd'))
+
+# ---------------------------------------------------------------------
+# Method : 
+# Considering the Repeating fact also
+def order_arrange(order,s):
+    frequency = {}
+    for ch in s:
+        frequency[ch] = frequency.get(ch,0) + 1
+    result = ""
+
+    for ch in order:
+        result += ch * frequency.get(ch,0)                  # If frequency has multiple use else no present 0
+        frequency[ch] = 0                                   # make it zero as already used
+
+    for ch,count in frequency.items():                      # How it taking the additionals?
+        result += ch*count                                  # As included one made to 0 and rest will be kept their value
+    
+    return result
+print(order_arrange('cba','abcd'))
+
+print("----------------------9-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Very Complex Method Actually)
+# Problem statement: Given two strings, determine whether they are exactly one edit apart.
+#
+# An edit can be:
+# 1. Inserting one character.
+# 2. Deleting one character.
+# 3. Replacing one character.
+#
+# Input:
+# s = "ab"
+# t = "acb"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# Main Thinking: Walk both strings with two pointers; on a mismatch, 
+# advance both (replace) or only the longer string's pointer (insert/delete), and verify total edits == 1.
+
+def edit_check(s, t):
+    if abs(len(s) - len(t)) > 1:                # Length gap > 1 always requires at least 2 edits, so fail early
+        return False
+
+    if len(s) > len(t):                         # Always make `s` the shorter (or equal) string 
+        s, t = t, s                             # to avoid duplicate cases
+
+    i = 0                               # Pointer for shorter string `s`
+    j = 0                               # Pointer for longer string `t`
+    edits = 0                           # Number of edits used so far
+
+    while i < len(s) and j < len(t):            # Compare characters from left to right
+        if s[i] == t[j]:
+            i += 1                              # Characters match: move both pointers forward
+            j += 1
+        else:
+            edits += 1                          # Mismatch found: spend one edit
+
+            if edits > 1:                       # Stop early once edits exceed 1 
+                break
+
+            # Equal length -> Replacement: skip mismatched character in BOTH strings
+            # Unequal length -> Insert/Delete: hold `i`, skip extra character in longer `t`
+            if len(s) == len(t):
+                i += 1
+            j += 1
+
+    # Catch a single leftover character at the end of `t` (e.g., "ab" vs "abc")
+    if j < len(t) or i < len(s):
+        edits += 1
+
+    # Return True only for exactly 1 edit (0 edits means identical strings -> False)
+    return edits == 1
+print(edit_check("ab","acb"))
+
+print("----------------------10-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem statement: Given an integer array and a number K,
+# count the number of contiguous subarrays that contain exactly K odd numbers.
+#
+# Input:
+# arr = [1, 1, 2, 1, 1]
+# K = 3
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# Method :
+# ? Thinking : Use Varible Sliding Window 
+# ? It will Fail => B/c in single window there can have multiple possible Contiguous Arrays...
+
+# -----------------------------------------------------------
+# * Method 1 : 
+# Core Idea: Counting "exactly k" directly misses leading evens.
+# Instead, count subarrays with "at most k" odds, then subtract "at most k - 1".
+# Formula: exactly(k) = at_most(k) - at_most(k - 1)
+
+def at_most_k(arr, k):
+    if k < 0:                               # Guard for k = 0 (avoids k - 1 = -1 IndexError)
+        return 0
+
+    left = 0
+    odd_count = 0
+    answer = 0
+
+    for right in range(len(arr)):           # Expand window one element at a time
+        if arr[right] % 2 != 0:             # Count odd number entering from right
+            odd_count += 1
+
+        while odd_count > k:                # Too many odds -> shrink window from left
+            if arr[left] % 2 != 0:          # Drop odd count if leaving element is odd
+                odd_count -= 1
+            left += 1
+
+        answer += right - left + 1          # ? Why (right - left + 1)?
+                                            # Every start from left to right is a valid
+                                            # subarray ending at right (shrinking left can't add odds)
+    return answer
+
+
+def result(arr, k):
+    at_most = at_most_k(arr, k)             # Subarrays with 0, 1, ..., k odds
+    less_than_k = at_most_k(arr, k - 1)     # Subarrays with 0, 1, ..., k-1 odds
+    return at_most - less_than_k            # Cancels out 0..k-1 -> leaves ONLY exactly k odds
+
+print(result([1, 1, 2, 1, 1],3))
+print(result([2, 2, 1, 2, 1, 2],2))
+
+# -----------------------------------------------------------
+# Method 2 : 
+# Loop inside loop and get all the possible Windows and check if it have k number of odd nums
+def result(arr,k):
+    count = 0
+    for i in range(len(arr)):
+        odd = 0
+        for j in range(i,len(arr)):             # For each and every number we are taking all possible
+            if arr[j] % 2 != 0:                 # windows with k num of odd nums
+                odd += 1
+
+            if odd == k:                        # If the window contain k num add in count
+                count += 1                      # ? Why we are not breaking here?
+                                                # Even numbers we can add in window...this will not affect odd count
+                
+            elif odd > k:                       # Elif break the window continuos ...
+                break
+    return count
+print(result([1, 1, 2, 1, 1],3))
+print(result([2, 2, 1, 2, 1, 2],2))
+
+print("----------------------11-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem statement: Given an array of positive integers and a positive integer K,
+# count the number of contiguous subarrays whose product is strictly less than K.
+#
+# Input:
+# arr = [10, 5, 2, 6]
+# K = 100
+#
+# Output:
+# 8
+# --------------------------------------------------------------------------------------------
+# Individual subarray are also valid
+# Will use Varibale Slliding window -- slowly go to right and multiply in current_multiply
+# if current_multiply > k -- decrease from left
+
+def subarr_find(arr,k):
+    if k <= 1:                                  # All elements >= 1, so product can never be < 1
+        return 0                                
+
+    current_multiply = 1
+    subarray_count = 0
+    left = 0
+
+    for right in range(len(arr)):
+        current_multiply *= arr[right]
+        while current_multiply >= k:                    # Why >= k ? Invalid Region (Opposite of Strictly less than K)
+            current_multiply //= arr[left]              # Shrink from left
+            left += 1
+        
+        subarray_count += right - left + 1              # ? Why (right - left + 1)?
+                                                        # Counts individual + middle + full subarrays ending at `right`
+                                                        # Also gives 0 automatically if arr[right] >= k (left = right + 1)
+    print(subarray_count)
+print(subarr_find([10, 5, 2, 6], 100))
+
