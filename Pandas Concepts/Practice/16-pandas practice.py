@@ -189,3 +189,63 @@ print(clean_df)
 
 # ================================================================================
 print("----------------------9---------------------------")
+import pandas as pd
+
+df = pd.DataFrame({
+    "Customer_ID": [1, 2, 3, 1, 4, 5, 6, 2, 7, 8],
+    "Name": [" Rahul", "PRIYA ", "amit  ", "Rahul", " SNEHA", "karan", "NEHA", "Priya  ", "rohan", "POOJA"],
+    "Gender": ["Male", "FEMALE", "male", "Male", "Female", "MALE", "female", "FEMALE", "Male", "female"],
+    "City": ["Nagpur", "MUMBAI", "NGP", "Nagpur", "PUNE", "nagpur", "MUM", "Mumbai", "Pune", "NGP"],
+    "Purchase_Amount": [500, 700, 300, 500, 900, 450, 600, 700, 800, 350]
+})
+
+print(df)
+
+# Ques : Display the first 5 Records ?
+print(df.head(5))
+
+# Ques : Identify completely duplicated row & Remove that Duplicate last occurances?
+duplicated_df_boolean = df.duplicated()
+
+print(df[duplicated_df_boolean])                # Will give the Duplicate Row Details
+print(df[~duplicated_df_boolean])               # Method 1 : Remove all the Duplicates
+print(df.drop_duplicates())                     # MEthod 2 : Remove all the Duplicates
+
+# Ques : Identify Repeated customer ID Values ?
+print(df["Customer_ID"][df.duplicated(subset=["Customer_ID"])])
+print(df[df.duplicated(subset=["Customer_ID"])])
+
+# Ques : Remove unnecessary spaces from name,gender,City and convert names to title case,small case, capital case?
+# IN Name there can be unnecessary space in front/back/middle
+df["Name"] = df["Name"].str.strip().str.replace(r"\s+", " ").str.capitalize()
+df["Gender"] = df["Gender"].str.strip().str.lower()
+df["City"] = df["City"].str.strip().str.upper()
+
+# Ques : Replace NGP with Nagpur and MUM with Mumbai
+df["City"] = df["City"].str.replace({                       # * .str.replace --> to replace multiple give in Dictionary
+    "NGP" : "NAGPUR", 
+    "MUM" : "MUMBAI"
+    })
+print(df)
+
+# Ques : Find Unique Cities
+print(df["City"].drop_duplicates())
+print(df["City"].unique())
+
+
+# ================================================================================
+print("----------------------9---------------------------")
+import pandas as pd
+import numpy as np
+
+df = pd.DataFrame({
+    "Student_ID": [101, 102, 103, 104, 105, 106, 107, 108, 101, 110, 111, 112],
+    "Name": ["Rahul", "Priya", "Amit", "Sneha", "Karan", "Neha", "Rohan", "Pooja", "Rahul", "Arjun", "Meera", "Vikas"],
+    "Branch": ["CSE", "IT", "ECE", "CSE", "MECH", "IT", "CSE", "ECE", "CSE", "MECH", "IT", "CSE"],
+    "Gender": ["Male", "Female", "male", "Female", "Male", "FEMALE", "Male", "Female", "Male", "Male", "Female", "Male"],
+    "Attendance": [92.0, 85.0, 76.0, 95.0, 68.0, np.nan, 88.0, 72.0, 92.0, 45.0, 91.0, np.nan],
+    "Marks": [88.0, 92.0, 65.0, 95.0, np.nan, 78.0, 81.0, 56.0, 88.0, 35.0, np.nan, 72.0],
+    "Study_Hours": [5.0, 7.0, 3.0, 8.0, 2.0, 4.0, 5.0, np.nan, 5.0, 1.0, 6.0, 4.0]
+})
+
+print(df)

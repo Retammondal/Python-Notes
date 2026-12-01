@@ -123,3 +123,51 @@ df_partial["Duplicate(id,name)"] = df_partial.duplicated(
     subset=["Student_ID", "Name"]
 )                              # Checks combination of both ID and Name
 print(df_partial)
+
+
+print("-----------------------4------------------------")
+# ====================================================================
+# 5. UNIQUE VALUES & FREQUENCY COUNTS (.unique(), .nunique(), .value_counts())
+# Purpose:
+# - `.unique()`       : Returns a NumPy array of distinct values in order of appearance
+#                       (includes NaN if present). Works on a Series only.
+# - `.nunique()`      : Returns the integer count of distinct values (excludes NaN by default).
+# - `.value_counts()` : Returns a Series containing frequency counts of each unique value
+#                       in descending order, excluding missing (NA) values by default.
+#                       Also works on DataFrames (`df.value_counts()`) to count unique row pairs.
+#
+# Key Parameters for `.value_counts()`:
+# - normalize=True : Returns relative frequencies (proportions / percentages) instead of raw counts.
+# - dropna=False   : Includes NaN or None values in the count output.
+# - ascending=True : Sorts from least frequent to most frequent.
+# - sort=False     : Keeps original data order instead of sorting by frequency.
+# - bins=n         : Groups continuous numeric values into `n` intervals (histograms).
+
+cust_df = pd.DataFrame({
+    "Customer_ID": [1, 2, 3, 1, 4, 5, 6, 2, 7, 8],
+    "Name": ["Rahul", "Priya", "Amit", "Rahul", "Sneha", "Karan", "Neha", "Priya", "Rohan", "Pooja"],
+    "City": ["Nagpur", "Mumbai", "Nagpur", "Nagpur", "Pune", "Nagpur", "Mumbai", "Mumbai", "Pune", "Nagpur"]
+})
+
+# ----------------------------------------------------------
+# Quest : Extract all unique cities and count how many distinct cities exist?
+city_series = cust_df["City"]
+unique_city = city_series.unique()          # Array of unique cities: ['Nagpur' 'Mumbai' 'Pune']
+print("Unique Cities Array :", unique_city)
+print("Total Unique Cities :", city_series.nunique())
+
+# ----------------------------------------------------------
+# Quest : Count how many customers each city has (without groupby)?
+# Note: Method is `.value_counts()` (plural)
+print("\nCustomer Count per City:")
+print(cust_df["City"].value_counts())
+
+# ----------------------------------------------------------
+# Quest : Get percentage share (proportions) of customers per city?
+print("\nCity Share (Proportions):")
+print(cust_df["City"].value_counts(normalize=True))
+
+# ----------------------------------------------------------
+# Quest : Count unique combinations across multiple columns (DataFrame.value_counts)?
+print("\nUnique (Customer_ID, Name) Combinations:")
+print(cust_df[["Customer_ID", "Name"]].value_counts())

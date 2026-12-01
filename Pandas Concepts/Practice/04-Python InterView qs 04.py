@@ -735,3 +735,38 @@ def closest_avg(arr):
 
     
 print(closest_avg([2, 4, 6, 8]))
+
+print("----------------------18-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI 
+# ? LIttle Doubt and Confusing though
+# Problem: You are given an array where each element represents the
+# maximum number of steps you can jump forward from that position.
+# Find the minimum number of jumps needed to reach the last index.
+# Assume the last index is reachable.
+#
+# Input: [2, 3, 1, 1, 4]
+# Output: 2
+# --------------------------------------------------------------------------------------------
+def min_jum(arr):
+    jumps = 0
+    current_end = 0         # The farthest index reachable using the current number of jumps
+    farthest = 0            # The farthest index we can reach from anywhere within the current jump window
+
+    for i in range(len(arr)-1):                 # We will not iterate to last index
+        farthest = max(farthest, i + arr[i])    # How farthest i can go
+
+
+        # We only "commit" to a jump when we've scanned the entire current reachable window.
+        # This is greedy: we always extend the window to the farthest point seen so far.
+        if i == current_end:
+            jumps += 1
+            current_end = farthest
+    return jumps
+
+print(min_jum([2, 3, 1, 1, 4]))
+# Main Idea :
+# Greedily scan each index, tracking the farthest reachable position within the current jump's coverage, 
+# and only increment the jump count when that coverage is exhausted 
+# — extending the coverage to the farthest point seen.
+        
