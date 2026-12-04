@@ -533,3 +533,199 @@ def binary_add(a,b):
         j -= 1
     return "".join(result[::-1])
 print(binary_add("1010","1011"))
+
+print("----------------------13-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem: An array is called a mountain array if:
+# 1. It first strictly increases.
+# 2. It reaches a peak element.
+# 3. It then strictly decreases.
+# The peak cannot be the first or last element.
+#
+#
+# Input:  [1, 3, 5, 4, 2]
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+
+# Method 1 :
+def mountain_array(arr):
+    max_ele = max(arr)
+    peak_index = arr.index(max_ele)
+
+    if peak_index == 0 or peak_index == len(arr)-1:
+        return False
+
+    for i in range(1,peak_index+1):
+        if arr[i] <= arr[i-1]:
+            return False
+    for i in range(peak_index,len(arr)-1):
+        if arr[i] <= arr[i+1]:
+            return False
+    return True
+
+print(mountain_array([1, 3, 5, 4, 2]))
+
+# ------------------------------------------------------
+# * Method 2 :
+# Moving the pointer and check the condition
+def mountain_array(arr):
+    i = 0
+
+    while i < len(arr)-1 and arr[i] < arr[i+1]:
+        i += 1
+    if i == 0 or i == len(arr)-1:           # Peak has came either at begin or at end
+        return False
+    while i < len(arr)-1 and arr[i] > arr[i+1]:
+        i += 1
+    
+    return i == len(arr)-1                  # If it's came to last means True; if not then false
+print(mountain_array([1, 3, 5, 4, 2]))
+
+# METHOD 1: Using Maximum Element + Two Loops
+# Logic: Find the maximum element and its index. Check whether
+# elements strictly increase before the peak and decrease after it.
+# Time: O(n) | Space: O(1)
+
+# METHOD 2: Using Single Traversal + Two Phases
+# Logic: Move forward while elements strictly increase, then
+# check whether they strictly decrease until the last element.
+# Time: O(n) | Space: O(1)
+
+print("----------------------14-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Method 1 done by me; but Method 2 gives different perspective)
+# Problem: You are given an array. In one operation, you can increase any element by 1.
+# Find the minimum number of operations required to make the array strictly increasing.
+#
+# Input:  [3, 3, 3]
+# Output:
+# --------------------------------------------------------------------------------------------
+# Method 1 :
+def make_increasing(arr):
+    max_ele = arr[0]
+    operation = 0
+    for i in range(1,len(arr)):
+        if arr[i] > max_ele:
+            max_ele = arr[i]
+            continue
+        elif arr[i] <= max_ele:
+            while arr[i] <= max_ele:
+                operation += 1
+                arr[i] += 1
+            max_ele = arr[i]
+    return arr,operation
+print(make_increasing([3, 3, 3]))  # Output: 3
+print(make_increasing([1, 5, 2]))  # Output: 4 (becomes [1, 5, 6])
+print(make_increasing([1, 0, 4]))  # Output: 2 (becomes [1, 2, 4])
+# It's too much complex and we no need to change arr[i] b/c we only need operations no.
+
+# -------------------------------------------------------------------                
+# Method 2 :
+# Rather than storing max_element ; store prev_element if current element < prev ; increase that's it
+# Now to increase how much no need to use While loop also...as we know increase only 1 so simply increase 1 more than prev
+def make_increasing(arr):
+    prev = arr[0]               # Initializing with 1st elem, so we iterate through 2nd onwards
+    operation = 0
+    for i in range(1, len(arr)):
+        if arr[i] > prev:
+            prev = arr[i]
+            continue
+        elif arr[i] <= prev:
+            operation += (prev+1) - arr[i]          
+            prev += 1
+    return operation
+print(make_increasing([3, 3, 3]))  # Output: 3
+print(make_increasing([1, 5, 2]))  # Output: 4 (becomes [1, 5, 6])
+print(make_increasing([1, 0, 4]))  # Output: 2 (becomes [1, 2, 4])
+
+print("----------------------15-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: A subarray is called arithmetic
+# if the difference between every pair of consecutive elements is the same.
+# Find the length of the longest arithmetic subarray.
+#
+# Input:  [1, 3, 5, 7, 10, 13, 16]
+# Output: 4
+# --------------------------------------------------------------------------------------------
+# Starting from 3rd element where taking first difference and 2 elements in common
+# when difference mismatch similar type process came
+def longest_arithmetic_array(arr):
+    current_length = 2
+    maximum_length = 2
+
+    current_diff = arr[1] - arr[0]
+    for i in range(2,len(arr)):
+        if arr[i]-arr[i-1] == current_diff:
+            current_length += 1
+        else:
+            current_diff = arr[i] - arr[i-1]                        # WHen mismatch came, take both in count 
+                                                                    # update the difference
+            current_length = 2
+        maximum_length = max(current_length, maximum_length)
+            
+    return len_longest
+print(longest_arithmetic_array([1, 3, 5, 7, 10, 13, 16]))  # Output: 4
+print(longest_arithmetic_array([1, 2, 10, 20, 30, 40]))    # Output: 4
+
+print("----------------------16-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given an array, check whether it can become sorted in non-decreasing order by rotating it.
+# A rotation moves some elements from the beginning of the array to the end.
+#
+# Input:  [3, 4, 5, 1, 2]; [2,1,3,4]
+# Output: true; false
+# --------------------------------------------------------------------------------------------
+# Method 1 :
+# I will check from first range strictly non decreasing (Increasing or equal) -- then move it to end and check
+def rotation_order(arr):
+    i = 0
+    while i < len(arr)-1 and arr[i] <= arr[i+1]:
+        i += 1
+    
+    updated_arr = arr[i+1:] + arr[:i+1]
+
+    j = 0
+    while j < len(updated_arr)-1 and updated_arr[j] <= updated_arr[j+1]:
+        j += 1
+
+    return j == len(updated_arr)-1
+print(rotation_order([3, 4, 5, 1, 2]))
+print(rotation_order([2,1,3,4]))
+
+# ------------------------------------------------------
+# Method 2 :
+# IN case of Circular data capture most useful way is --> Modulas
+# Normally, arr[i + 1] checks the next neighbor, but at the very last index (i = n - 1), i + 1 would crash (IndexError)
+# Taking % n (the remainder after dividing by length n) wraps the last index back around to 0.
+
+# What will we do ?
+# will check 
+def rotation_order(arr):
+  n = len(arr)
+  drops_count = 0
+
+  for i in range(n):
+    # Compare each element with the next one, where it's not valid
+    if arr[i] > arr[(i + 1) % n]:                                          
+      drops_count += 1
+      if drops_count > 1:             
+        return False
+
+  return True
+
+
+print(rotation_order([3, 4, 5, 1, 2]))  # True
+print(rotation_order([2, 1, 3, 4]))  # False
+
+# METHOD 1: Using Split + Rotate + Check
+# Logic: Find the first breaking point in non-decreasing order,
+# rotate the array at that point, then check if it is sorted.
+# Time: O(n) | Space: O(n) for slicing and concatenation
+
+# METHOD 2: Using Circular Traversal + Modulo
+# Logic: Compare every element with its next circular element
+# using (i+1) % n. If more than one decreasing pair exists,
+# the array cannot be sorted by rotation.
+# Time: O(n) | Space: O(1)

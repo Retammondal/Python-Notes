@@ -16,12 +16,12 @@ df = pd.DataFrame({
 print(df)
 
 # First some thing I need to do to attemp all questions correctly...
-# 1. Remove the Duplicates
+# 1. Remove the Duplicates based on Order ID
 # 2. Category and OrderStatus make it capitalize
 
 df["Category"] = df["Category"].str.capitalize()
 df["Order_Status"] = df["Order_Status"].str.capitalize()
-df = df.drop_duplicates()
+df = df.drop_duplicates(subset=["Order_ID"])
 print(df)
 
 # Ques : Display only OrderID, Product and Price
@@ -92,3 +92,12 @@ df["Quantity"] = df["Quantity"].fillna(df["Quantity"].median())
 
 print(df)
 
+# Ques : Display Unique Category Values?
+print(df["Category"].unique())              # Gives in form of Array
+print(df["Category"].nunique())              # Gives no of Unique
+
+# Ques : Count Orders under Each Status?
+print(df["Order_Status"].value_counts())
+
+# Ques : Give % of Orders under Each Status?
+print(round(df["Order_Status"].value_counts(normalize=True)*100),2)

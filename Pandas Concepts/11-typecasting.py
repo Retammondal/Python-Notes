@@ -61,3 +61,35 @@ print(sales)                   # Want Product ID converted from int to str?
 
 sales["QualityCheck"] = sales["QualityCheck"].astype(bool)
 print(sales)                   # Convert Quality Check from int (1, 0) to Boolean?
+
+
+# --------------------------------------------------
+# 5. SAFE NUMERIC CONVERSION: pd.to_numeric() vs .astype()
+# Rule of Thumb:
+# - pd.to_numeric() : Best for cleaning MESSY numeric data (bad text, NaNs, mixed ints/floats).
+# - .astype()       : Faster and stricter when data is ALREADY CLEAN or converting to text/bool.
+#
+# Comparison Matrix:
+# +-----------------------------------+------------------------------------+-------------------------+--------------------+----------------------------------+
+# | Feature / Behavior                | pd.to_numeric()                    | .astype(int)            | .astype(float)     | .astype(str) / .astype("string") |
+# +-----------------------------------+------------------------------------+-------------------------+--------------------+----------------------------------+
+# | Output Type                       | int64 or float64 (auto-detected)   | int64 (whole numbers)   | float64 (decimals) | object (str) or nullable string  |
+# | Handles bad text ("N/A", "abc")   | Yes, errors="coerce" -> NaN        | No (ValueError crash)   | No (ValueError)    | Yes (turns everything into text) |
+# | Handles NaN (missing values)      | Yes (returns float64)              | No (use "Int64" instead)| Yes (keeps NaN)    | Yes (becomes "nan" or <NA>)      |
+# | Decimal strings (e.g., "12.5")    | Yes (returns 12.5 as float64)      | No (ValueError crash)   | Yes (returns 12.5) | Yes (stays "12.5")               |
+# | Speed                             | Slightly slower (inspects values)  | Very fast               | Very fast          | Very fast                        |
+# +-----------------------------------+------------------------------------+-------------------------+--------------------+----------------------------------+
+
+messy_sales = pd.DataFrame({
+    "Raw_Price": ["50000", "25000.50", "N/A", "18000", None]
+})
+
+# messy_sales["Raw_Price"].astype(int)        # ❌ Crashes on "25000.50", "N/A", and None!
+# messy_sales["Raw_Price"].astype(float)      # ❌ Crashes on "N/A"!
+
+# ✅ Safe Solution: errors="coerce" turns unparseable strings ("N/A") into NaN
+messy_sales["Clean_Price"] = pd.to_numeric(messy_sales["Raw_Price"], errors="coerce")
+
+print("\nMessy vs Cleaned Numeric Column:")
+print(messy_sales)
+print("\nResulting dtype:", messy_sales["Clean_Price"].dtype)  # float64 (because NaN requires float)
