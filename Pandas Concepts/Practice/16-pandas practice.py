@@ -233,19 +233,3 @@ print(df["City"].drop_duplicates())
 print(df["City"].unique())
 
 
-# ================================================================================
-print("----------------------9---------------------------")
-import pandas as pd
-import numpy as np
-
-df = pd.DataFrame({
-    "Student_ID": [101, 102, 103, 104, 105, 106, 107, 108, 101, 110, 111, 112],
-    "Name": ["Rahul", "Priya", "Amit", "Sneha", "Karan", "Neha", "Rohan", "Pooja", "Rahul", "Arjun", "Meera", "Vikas"],
-    "Branch": ["CSE", "IT", "ECE", "CSE", "MECH", "IT", "CSE", "ECE", "CSE", "MECH", "IT", "CSE"],
-    "Gender": ["Male", "Female", "male", "Female", "Male", "FEMALE", "Male", "Female", "Male", "Male", "Female", "Male"],
-    "Attendance": [92.0, 85.0, 76.0, 95.0, 68.0, np.nan, 88.0, 72.0, 92.0, 45.0, 91.0, np.nan],
-    "Marks": [88.0, 92.0, 65.0, 95.0, np.nan, 78.0, 81.0, 56.0, 88.0, 35.0, np.nan, 72.0],
-    "Study_Hours": [5.0, 7.0, 3.0, 8.0, 2.0, 4.0, 5.0, np.nan, 5.0, 1.0, 6.0, 4.0]
-})
-
-print(df)
