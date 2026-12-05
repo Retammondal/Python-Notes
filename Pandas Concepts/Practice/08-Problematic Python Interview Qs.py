@@ -133,3 +133,129 @@ print("----------------------3-----------------------")
 # Understanding : We have total of 45 chocolates -- for equal distribution each must not get > 9
 # ! Problem is Each student must get from only one box
 
+print("----------------------2-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given a string and a target substring,
+# remove every occurrence of the target substring from the original string.
+#
+# Input:
+# String = "daabcbaabcbc"
+# Target = "abc"
+#
+# Output: "dab"
+# --------------------------------------------------------------------------------------------
+# Problem is substring in string only give value based on first occurance...how to make it or repeating --> while
+def remove_occurance(s,t):
+    while t in s:
+        s = s.replace(t, "")
+    return s
+print(remove_occurance("daabcbaabcbc", 'abc'))
+
+# Method 2 :
+def remove_occurance(s,t):
+    s= s.replace(t,"",4)
+    return s
+print(remove_occurance("daabcbaabcbc", 'abc'))
+print("daabcbaabcbc".replace('abc',"",5))
+
+
+# Python str.replace() - Important Note
+
+# Example:
+s = "daabcbaabcbc"
+
+print(s.replace("abc", ""))
+# Output: "dababc"
+
+# Why not "dab"?
+#
+# Python's replace() finds all non-overlapping occurrences
+# in the ORIGINAL string and replaces them once.
+#
+# daabcbaabcbc
+# ↓ remove abc at index 2
+# dabaabcbc
+
+# ↓ remove abc at index 9 (from original matching)
+# dababc
+#
+# Notice:
+# A new "abc" is formed in "dababc"
+#
+# dababc
+#    abc
+#
+# But replace() does NOT search again after the replacements.
+# Therefore the result remains "dababc".
+
+
+# To repeatedly remove the substring until it no longer exists:
+
+s = "daabcbaabcbc"
+
+while "abc" in s:
+    s = s.replace("abc", "", 1)
+
+print(s)
+
+# Step-by-step:
+# daabcbaabcbc
+# -> dabaabcbc
+# -> dababc
+# -> dab
+#
+# Final Output:
+# dab
+
+# Key Difference:
+#
+# s.replace("abc", "")
+#     Removes all CURRENT occurrences once.
+#
+# s.replace("abc", "", 1)
+#     Removes only the first occurrence.
+#
+# while "abc" in s:
+#     s = s.replace("abc", "", 1)
+#     Re-searches the updated string after every removal,
+#     allowing newly formed occurrences to be removed.
+
+print("----------------------3-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: You are given a sorted array containing
+# some numbers from a given range [lower, upper].
+#
+# Print all missing numbers in that range.
+#
+#
+# Input:
+# arr = [1, 3, 5, 8]
+# lower = 1
+# upper = 10
+#
+#
+# Output: 2, 4, 6-7, 9-10
+# --------------------------------------------------------------------------------------------
+# My thinking : for elem not present in array; append in result
+
+arr = [1, 3, 5, 8]
+
+lower = 1
+upper = 10
+
+result = []
+previous = lower - 1
+
+for num in arr + [upper + 1]:
+
+    if num - previous == 2:
+        result.append(str(previous + 1))
+
+    elif num - previous > 2:
+        result.append(
+            str(previous + 1) + "-" + str(num - 1)
+        )
+
+    previous = num
+
+print(", ".join(result))

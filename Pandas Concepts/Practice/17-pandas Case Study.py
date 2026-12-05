@@ -101,3 +101,23 @@ print(df["Order_Status"].value_counts())
 
 # Ques : Give % of Orders under Each Status?
 print(round(df["Order_Status"].value_counts(normalize=True)*100),2)
+
+# Ques : Create a Total_Amount column using qtyXprice
+df["Total_Amount"] = df["Quantity"] * df["Price"]
+print(df)
+
+# Ques : Classify Order as High value if Total Amount >30000 otherwise Regular ?
+df["Order_Type"] = np.where(
+    df["Total_Amount"] >= 30000, "High Value", "Regular"
+)
+print(df)
+
+# Ques : Rename Customer Name to Customer; Total_Amount to Order_Value?
+df = df.rename(columns={
+    "Customer_Name" : "Customer",
+    "Total_Amount" : "Order_Value"
+})
+
+# Ques : Remove the Rating Column ?
+df = df.drop(columns=["Rating"])
+print(df)
