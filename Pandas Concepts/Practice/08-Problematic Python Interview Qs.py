@@ -227,16 +227,28 @@ print("----------------------3-----------------------")
 #
 # Print all missing numbers in that range.
 #
-#
 # Input:
 # arr = [1, 3, 5, 8]
 # lower = 1
 # upper = 10
 #
-#
 # Output: 2, 4, 6-7, 9-10
 # --------------------------------------------------------------------------------------------
 # My thinking : for elem not present in array; append in result
+def range_output(arr,lower,upper):
+    current = []
+    for elem in range(lower,upper+1):
+    
+    i = lower
+    while i<=upper and i not in arr:
+        current += i
+        i += 1
+
+print(range_output([1, 3, 5, 8],1,10))
+
+
+
+
 
 arr = [1, 3, 5, 8]
 
@@ -259,3 +271,5 @@ for num in arr + [upper + 1]:
     previous = num
 
 print(", ".join(result))
+
+

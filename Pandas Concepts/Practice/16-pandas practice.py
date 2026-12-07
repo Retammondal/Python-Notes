@@ -232,4 +232,100 @@ print(df)
 print(df["City"].drop_duplicates())
 print(df["City"].unique())
 
+# ================================================================================
+print("----------------------10---------------------------")
+import pandas as pd
+data = {
+    'Customer_ID': [101, 102, 103, 104, 105],
 
+    'Name': [
+        'aditya jain',
+        'PRIYA SHARMA',
+        'Rahul Verma',
+        'sneha patil',
+        'AMIT KUMAR'
+    ],
+
+    'City': [
+        'nagpur',
+        'MUMBAI',
+        'Pune',
+        'NAGPUR',
+        'mumbai'
+    ],
+
+    'Email': [
+        'ADITYA@GMAIL.COM',
+        'priya@yahoo.com',
+        'RAHUL@GMAIL.COM',
+        'sneha@gmail.com',
+        'amit@outlook.com'
+    ]
+}
+df = pd.DataFrame(data)
+print(df)
+
+# Ques : Convert all names to Upper Case ?
+df["Name"] = df["Name"].str.upper()
+
+# Convert City to Title case and Email to Lower case?
+df["City"] = df["City"].str.title()
+df["Email"] = df["Email"].str.lower()
+
+# * NOTE : 
+# * .lower() and .upper() only affect alphabetic characters.
+# * Digits (0-9) and symbols (@, #, $, %, etc.) remain unchanged.
+
+# ================================================================================
+print("----------------------11---------------------------")
+
+data = {
+    'Name': ['   Aditya   ', '   Priya', 'Rahul   ']
+}
+df = pd.DataFrame(data)
+
+# Ques : Add 3 column in that 
+# 1st : remove left irrelevant spaces
+# 2nd : remove right irrelevant spaces
+# 3rd : remove both side
+df["Left"] = df["Name"].str.lstrip()
+df["Right"] = df["Name"].str.rstrip()
+df["Both"] = df["Name"].str.strip()
+print(df)
+
+# ================================================================================
+print("----------------------12---------------------------")
+data = {
+    'Email': [
+            ' ADITYA@GMAIL.COM ',
+            ' PRIYA@YAHOO.COM ',
+            'RAHUL@OUTLOOK.COM'
+        ]
+}
+df = pd.DataFrame(data)
+
+# Ques : Format Email(Without spaces); Username; Domain(gmail,yahoo) -- > add these columns
+df["Email"] = df["Email"].str.strip().str.lower()
+df["username"] = df["Email"].str.split("@").str[0]
+                                                    # * Beutiful concept of str.split().str[index]
+df["email"] = df["Email"].str.split("@").str[1].str.split(".").str[0]                                                                                             
+print(df)
+
+# ================================================================================
+print("----------------------13---------------------------")
+data = {
+    'Customer_ID': [101, 102, 103, 104, 105],
+    'Email': [
+        'aditya@gmail.com',
+        'priya@yahoo.com',
+        'rahul@outlook.com',
+        'sneha@gmail.com',
+        'amit@hotmail.com'
+    ]
+}
+df = pd.DataFrame(data)
+
+# Ques : Show the Gmail Users?
+condition = (df["Email"].str.split("@").str[1] == "gmail.com")
+gmail_customers = df[condition]
+print(gmail_customers)
