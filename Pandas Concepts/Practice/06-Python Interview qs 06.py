@@ -561,3 +561,148 @@ def arr_insert(nums,indexes):
         result.insert(index,num)
         print(result)
 print(arr_insert([0, 1, 2, 3, 4], [0, 1, 2, 2, 1]))
+
+print("----------------------14-----------------------")
+# --------------------------------------------------------------------------------------------
+# A sentence contains words where each word ends with a number indicating its original position.
+# Rearrange the words according to these numbers and remove the numbers from the final sentence.
+# Assumption : Sentence is not > 9 index
+#
+# Input:
+# s = "is2 sentence4 This1 a3"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+def rearrange_position(s):
+    sent_arr = s.split()
+    result = [0]*len(sent_arr)
+    for sent in sent_arr:
+        index = int(sent[-1])-1
+        word = sent[:-1]
+        result[index] = word
+    return " ".join(result)
+print(rearrange_position("is2 sentence4 This1 a3"))
+
+print("----------------------15-----------------------")
+# --------------------------------------------------------------------------------------------
+# A word is considered correctly capitalized if:
+# 1. All letters are uppercase.
+# 2. All letters are lowercase.
+# 3. Only the first letter is uppercase.
+# Check whether the given word follows any of these rules.
+#
+#
+# Input:
+# word = "USA"
+# Output:
+# --------------------------------------------------------------------------------------------
+def correct_capitalized(word):
+    if not word:
+        return False
+
+
+    all_lowercase = True
+    for ch in word:
+        if "a" <= ch <= "z":
+            continue
+        else:
+            all_lowercase = False
+    
+    all_uppercase = True
+    for ch in word:
+        if "A" <= ch <= "Z":
+            continue
+        else:
+            all_uppercase = False
+    
+    first_letter_upper = True if "A" <= word[0] <= "Z" else False
+    for ch in word[1:]:
+        if "a" <= ch <= "z":
+            continue
+        else:
+            first_letter_upper = False
+    
+    return all_lowercase or all_uppercase or first_letter_upper
+print(correct_capitalized("USA"))
+print(correct_capitalized("USsA"))
+print(correct_capitalized("ssiga"))
+print(correct_capitalized("Ssiga"))
+
+# -------------------------------------------------------------------
+# Method 2 : Mentos Zindagi (using built in methods)
+def correct_capitalized(word):
+    return word.isupper() or word.islower() or word.istitle()
+print(correct_capitalized("USA"))
+print(correct_capitalized("USsA"))
+print(correct_capitalized("ssiga"))
+print(correct_capitalized("Ssiga"))
+
+print("----------------------16-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Not Tough but good one)
+# A command string contains the following patterns:
+# - G means "G"
+# - () means "o"
+# - (al) means "al"
+# Convert the complete command into its interpreted string.
+#
+# Input:
+# command = "G()(al)"
+#
+# Output: "Goal"
+# --------------------------------------------------------------------------------------------
+def interpret(command):
+    result = ""
+
+    i = 0
+    while i < len(command):
+        if command[i] == "G":
+            result += 'G'
+            i += 1
+        elif command[i:i+2] == "()":
+            result += "o"
+            i += 2
+        elif command[i:i+4] == "(al)":
+            result += 'al'
+            i += 4
+    return result
+print(interpret("G()(al)"))
+
+print("----------------------17-----------------------")
+# --------------------------------------------------------------------------------------------
+# You are given an IP address as a string.
+# Replace every dot . with [.].
+#
+# Input:
+# address = "1.1.1.1"
+# Output:
+# --------------------------------------------------------------------------------------------
+address = "1.1.1.1"
+new_add = address.replace(".","[.]")
+print(new_add)
+
+print("----------------------18-----------------------")
+# --------------------------------------------------------------------------------------------
+# You are given an array containing an even number of elements.
+#
+# Repeat the following operation until the array becomes empty:
+# 1. Find the smallest element and append it to a new array.
+# 2. Find the smallest remaining element and append it next.
+# 3. Repeat this process.
+# However, the order of each pair in the new array should be reversed: second smallest first, then smallest.
+#
+# Input:
+# nums = [5, 4, 2, 3]
+# Output:
+# --------------------------------------------------------------------------------------------
+# We can do it by either inserting in first position or, append and reverse at last...i will follow first
+def numer_game(nums):
+    nums.sort()
+    result = []
+    
+    for i in range(0,len(nums),2):
+        result.append(nums[i+1])
+        result.append(nums[i])
+    
+    return result
+print(numer_game([5, 4, 2, 3]))
