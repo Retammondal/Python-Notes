@@ -1,0 +1,478 @@
+print("----------------------1-----------------------")
+# --------------------------------------------------------------------------------------------
+# ** VVI (BitWise XOR New Concept)
+# You are given an encoded array and the first original value.
+# The encoded array is created using:
+# encoded[i] = original[i] ^ original[i + 1]
+
+# Recover the original array.
+# Input:
+# encoded = [1, 2, 3] ; first = 1
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+
+# ==================================================
+# BITWISE XOR: DECODE XORED ARRAY
+# ==================================================
+# 1. PROBLEM STATEMENT & XOR THEORY
+# An encoded array is created using:
+#   encoded[i] = original[i] ^ original[i + 1]
+#
+# Here, `^` (math symbol: ⊕) represents the bitwise XOR (Exclusive OR) operator.
+# Given `encoded` and the first element `first` of `original`, recover the
+# full `original` array.
+#
+# Bitwise XOR Truth Table:
+#   1 ^ 1 = 0   (Same bits -> 0)
+#   0 ^ 0 = 0   (Same bits -> 0)
+#   0 ^ 1 = 1   (Different bits -> 1)
+#   1 ^ 0 = 1   (Different bits -> 1)
+#
+# Key Property (Reversible):
+#   If `c = a ^ b`, then `a = c ^ b` and `b = c ^ a`.
+
+
+# --------------------------------------------------
+# 2. FORMULA DERIVATION & DRY RUN
+# Since:      encoded[i] = original[i] ^ original[i + 1]
+# Applying reversibility gives:
+#             original[i + 1] = encoded[i] ^ original[i]
+#
+# Dry Run (encoded = [1, 2, 3], first = 1):
+#   original[0] = 1
+#   original[1] = 1 ^ 1 = 0
+#   original[2] = 2 ^ 0 = 2
+#   original[3] = 3 ^ 2 = 1
+#   Final Output: [1, 0, 2, 1]
+
+
+# --------------------------------------------------
+# 3. PYTHON IMPLEMENTATION
+
+# Quest : Recover the original array given `encoded` and `first`?
+def decode(encode, first):
+    original = [first]         # Start original list with the known 1st element
+
+    for num in encode:
+        next_original = original[-1] ^ num
+                               # original[-1] accesses the latest decoded value;
+                               # XORing it with `num` gives the next element
+
+        original.append(next_original)
+                               # Append newly decoded element to original list
+
+    return original
+
+encoded = [1, 2, 3]
+first = 1
+print(decode(encoded, first))  # Output: [1, 0, 2, 1]
+
+
+
+print("----------------------2-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given a string containing letters and special characters,
+# reverse only the letters. Keep special characters at their original positions.
+#
+# Input: "a-bC-dEf"
+# Output:
+# --------------------------------------------------------------------------------------------
+# First extract all the letters then reverse it then match and change in each position
+# I know this method is complicated but lets try..
+def change_position(string):
+    new_arr = list(string)
+    positions = []
+    letters = []
+
+    for i,s in enumerate(new_arr):
+        if "a"<= s <= "z" or "A" <= s <= "Z":
+            positions.append(i)
+            letters.append(s)
+
+    letters.reverse()           # Reverse the letters in position
+    for position,letter in zip(positions,letters):
+        new_arr[position] = letter
+    return "".join(new_arr)
+print(change_position("a-bC-dEf"))
+
+# * Method 2 :
+# Use two pointers and start from both left and right whenver there is any alphabet just swap
+def reverse_only_letters(s):
+    chars = list(s)
+
+    left = 0
+    right = len(chars)-1
+
+    while left < right:
+        if not chars[left].isalpha():
+            left += 1
+        elif not chars[right].isalpha():
+            right -= 1
+        else:
+            chars[left],chars[right] = chars[right],chars[left]
+            left += 1
+            right -= 1
+    return "".join(chars)
+print(reverse_only_letters("a-bC-dEf"))
+
+print("----------------------3-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Did Method 1 manually but Method 2 is very good)
+# * Sliding window but without tracking in reeal window
+# Problem: Given a string, find the length of the longest substring that contains no repeated characters.
+#
+# Input:  "abcabcbb"
+# Output: 3
+# --------------------------------------------------------------------------------------------
+# Method 1 :
+# Sliding Window Approach and check in each sliding if all are present in set
+def longest_substring(s):
+    seen = set()
+
+    window = ""
+    max_len = 0
+    for ch in s:
+        window += ch
+        while len(window) != len(set(window)):
+            window = window[1:]
+        
+        max_len = max(max_len, len(window))
+    return max_len
+print(longest_substring("abcabcbb"))
+
+# -----------------------------------------------------------------
+# * Method 2 :
+# Tracing Indices with two pointers rather than real string
+# We will not be tracking window in real; we will only track that window's (left:right)
+# max_len = right-left+1
+def longest_substring(s):
+    left = 0                    # Left Indices of Current Window; 
+    max_len = 0
+    last_seen = {}              # To track is there any duplicate or not
+    
+    for right,ch in enumerate(s):
+        if ch in last_seen and last_seen[ch] >= left:
+            left = last_seen[ch] + 1                # if found make the window from next onwards
+        last_seen[ch] = right
+        max_len = max(max_len, right-left+1)
+    return max_len
+print(longest_substring("abcabcbb"))
+
+# METHOD 1: Sliding Window Using String and Set
+# Logic: Expand the window by adding characters. If duplicates
+# exist, remove characters from the beginning until all are unique.
+# Time: O(n²) | Space: O(n)
+
+# METHOD 2: Sliding Window Using Last-Seen Indices
+# Logic: Store each character's latest index in a dictionary.
+# If a duplicate appears inside the current window, move left
+# to the index immediately after its previous occurrence.
+# Time: O(n) | Space: O(min(n, k))
+
+print("----------------------4-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given an array of positive integers and a target sum,
+# find the minimum length of a contiguous subarray
+# whose sum is greater than or equal to the target.
+#
+# Return 0 if no such subarray exists.
+#
+# Input:
+# target = 7
+# nums = [2, 3, 1, 2, 4, 3]
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# Here we need to track of current window sum also..
+def target_sum_subarray(nums,target):
+    left = 0
+    min_len = float('inf')
+    current_sum = 0
+
+    for right,num in enumerate(nums):
+        current_sum += num
+        while current_sum >= target:
+            min_len = min(min_len, right-left+1)
+            current_sum -= nums[left]
+            left += 1
+    return min_len if min_len != float('inf') else 0
+print(target_sum_subarray([2, 3, 1, 2, 4, 3], 7))
+
+print("----------------------5-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# * In method 2 good function of storing left and right index rather than slicing the string everytime..
+# Problem: Given two strings s and t,
+# find the smallest substring of s that contains all characters of t,
+# including their frequencies.
+# If no such substring exists, return an empty string.
+#
+# Input:
+# s = "ADOBECODEBANC"
+# t = "ABC"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# * In sliding window problems:
+# * Check/update answer BEFORE shrinking the window.
+
+# Method 1 :
+# Sliding Window and check if current window's freq dictionary is super set of t's freq dictionary.
+# I am creating a function which tracks if all value in freq is present in freq_text
+def is_valid(main_dictionary, sub_dictionary):
+    for ch in sub_dictionary:
+        if main_dictionary.get(ch, 0) < sub_dictionary[ch]:
+            return False
+    return True
+
+def smallest_substring(s,t):
+    freq = {}
+    for ch in t:
+        freq[ch] = freq.get(ch,0) + 1
+    # print(freq)
+
+    left = 0
+    min_len = float('inf')
+    min_str = ""
+    freq_text = {}
+
+    for right,ch in enumerate(s):
+        freq_text[ch] = freq_text.get(ch,0) + 1
+        while is_valid(freq_text, freq):
+            curr_len = right-left+1                     # * For minimum first check then do the changes in window
+            if curr_len < min_len:
+                min_len = curr_len
+                min_str = s[left:right+1]
+
+            if freq_text[s[left]] > 1:
+                freq_text[s[left]] -= 1
+            else:
+                del freq_text[s[left]]
+            left += 1
+    return min_len, min_str
+
+print(smallest_substring("ADOBECODEBANC", "ABC"))  # Output: "BANC"
+print(smallest_substring("ABC_A_B_C", "ABC"))      # Output: "ABC"
+
+# --------------------------------------------------------------
+# * Method 2 :
+# Rather than of check if freq is subset or not...we will check length of freq
+def smallest_substring(s,t):
+    freq_t = {}
+    for ch in t:
+        freq_t[ch] = freq_t.get(ch,0) + 1
+    required_len = len(freq_t)              # Length of unique characters in target string
+
+
+    left = 0
+    freq_current_window = {}
+    formed = 0                              # Number of characters matching with target
+
+    best = (float("inf"), 0, 0)             # * Track (window_length, left_idx, right_idx) to avoid slicing inside the loop
+
+    for right,ch in enumerate(s):
+        freq_current_window[ch] = freq_current_window.get(ch,0) + 1         # increasing current window freq
+        if ch in freq_t and freq_current_window[ch] == freq_t[ch]:
+            formed += 1                         # increasing formed if they match exact number
+        
+        while left <= right and formed==required_len:
+            current_len = right-left+1
+            if current_len < best[0]:
+                best = (current_len,left,right)
+            
+            left_ch = s[left]               # Character which will leave the current window
+            freq_current_window[left_ch] -= 1
+            if left_ch in freq_t and freq_current_window[left_ch] < freq_t[left_ch]:
+                formed -= 1
+            left += 1
+    return "" if best[0] == float('inf') else s[best[1]:(best[2]+1)]
+print(smallest_substring("ADOBECODEBANC", "ABC"))  # Output: "BANC"
+print(smallest_substring("ABC_A_B_C", "ABC"))      # Output: "ABC"
+
+
+# METHOD 1: Sliding Window with Frequency Dictionary Validation
+# Logic: Build frequency dictionaries for t and the current window.
+# Use is_valid() to check whether the current window contains
+# all required characters with their required frequencies.
+# Shrink the window while it remains valid and update the minimum.
+# Time: O(n * k) | Space: O(n + k)
+
+# METHOD 2: Sliding Window Using Formed Counter
+# Logic: Track how many unique target characters have reached
+# their required frequencies using the formed counter.
+# When formed == required_len, the window is valid.
+# Shrink the window while valid and update the minimum length.
+# Time: O(n + k) | Space: O(n + k)
+
+print("----------------------6-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Very Good Approach)
+# Problem: Given a string,
+# find the longest substring that reads the same forward and backward. (Palindrome)
+#
+# Input:  "babad"
+# Output: 'bab'
+# --------------------------------------------------------------------------------------------
+# Sliding Window and in each window we have to check if == from start and end
+# But this will be so much Complicated
+def longest_palindrome(s):
+    best = [0,0,0]             # (max_len, left,right) --> to avoid slicing everytime
+    for i in range(len(s)):
+        # Odd Length Palindrome
+        # we are going to left and right untill both side character matches
+        left = i
+        right = i
+        while (left >= 0 and right < len(s) and s[left]==s[right]):
+            curr_len = right-left+1
+            if curr_len > best[0]:
+                best = [curr_len, left,right]
+            left -= 1
+            right += 1
+        # Even Length Palindrome
+        # if i, i+1 are both equal then it will be qualified for Even length palindrome
+        left = i
+        right = i+1
+        while (left >= 0 and right < len(s) and s[left]==s[right]):
+            curr_len = right-left+1
+            if curr_len > best[0]:
+                best = [curr_len, left,right]
+            left -= 1
+            right += 1
+    return s[best[1]:best[2]+1]
+print(longest_palindrome('babad'))
+        
+print("----------------------7-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem: Given a string containing uppercase English letters and an integer k,
+# you can replace at most k characters with any other uppercase English character.
+# Find the length of the longest substring containing the same character after performing at most k replacements.
+#
+# Input:
+# s = "AABABBA"
+# k = 1
+#
+# Output: 4
+# --------------------------------------------------------------------------------------------
+# I have to check individual longest substring with how much other letters
+# Sliding Window --> check in each window any character which have max_freq --> replacement will be
+# window_length - max_freq; if it's >k window not valid squeeze else check max_length
+def character_replacement(s,k):
+    frequency = {}
+    left = 0
+    max_frequency = 0                   # in current Window character which have maximum freq.
+    max_len = 0
+
+    for right in range(len(s)):
+        ch = s[right]
+        frequency[ch] = frequency.get(ch,0) + 1
+        max_frequency = max(max_frequency, frequency[ch])
+        window_len = right-left+1
+        replacements = window_len - max_frequency               # How much replacements will make it all same char
+        if replacements > k:
+            frequency[s[left]] -= 1
+            left += 1
+        max_len = max(max_len, window_len)
+
+print("----------------------8-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (3rd step..i first tried it but end up not giving elif conditions..)
+# Problem: Given an integer array, find the third-largest distinct element.
+# If fewer than three distinct elements exist, return the largest element.
+#
+# Input:  [10, 5, 20, 8, 20, 15]
+# Output:
+# --------------------------------------------------------------------------------------------
+# Method 1 : Obviously Sorting and get...
+# As it said to be distinct --> create set then sort it
+def third_largest_element(nums):
+    set_num = sorted(set(nums))
+    return set_num[2]
+print(third_largest_element([10, 5, 20, 8, 20, 15]))
+
+# ---------------------------------------------------------
+# Method 2 : Without Sorting
+def third_largest_element(nums):
+    largest = float('-inf')
+    for num in nums:
+        if num > largest:
+            largest = num
+
+    sec_largest = float('-inf')
+    for num in nums:
+        if num > sec_largest and num < largest:
+            sec_largest = num
+
+    thr_largest = float('-inf')
+    for num in nums:
+        if num > thr_largest and num < sec_largest:
+            thr_largest = num
+    
+    if thr_largest == float('-inf'):                # If fewer than 3 distinct return the largest
+        return largest
+
+    return largest,sec_largest,thr_largest
+print(third_largest_element([10, 5, 20, 8, 20, 15]))
+
+# -------------------------------------------------------------
+# Method 3 : We can make it in one loop
+def third_largest_element(nums):
+    first = second = third = float('-inf')
+
+    for num in nums:
+        if num == first or num == second or num == third:
+            continue
+        
+        if num > first:
+            third = second
+            second = first
+            first = num
+            # But if we do only this will not workout...we have to give other conditions also
+        elif num > second:
+            third = second
+            second = num
+        elif num > third:
+            third = num
+    if third == float('-inf'):
+        return first
+    return (first,second,third)
+print(third_largest_element([10, 5, 20, 8, 20, 15]))
+
+print("----------------------9-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given an array,
+# find an index where the sum of all elements to its left is equal to the sum of all elements to its right.
+# Return the leftmost such index. Return -1 if no such index exists.
+#
+# Input:  [1, 7, 3, 6, 5, 6]
+# Output: 3
+# --------------------------------------------------------------------------------------------
+# First think i have in mind was slicing...but we should think separetly slicing in every loop is too complex
+def find_index(nums):
+    left_sum = 0
+    right_sum = sum(nums)-nums[0]
+    if left_sum == right_sum:               # Edge cases for if sum came at index 0 only
+        return 0
+
+    for i in range(1,len(nums)):
+        left_sum += nums[i-1]
+        right_sum -= nums[i]
+        if left_sum == right_sum:
+            return i
+    return -1
+print(find_index([1, 7, 3, 6, 5, 6]))  # 3
+print(find_index([2, 1, -1]))          # 0
+
+# --------------------------------------------------------------
+# Method 2 :
+def find_index(nums):
+    total_sum = sum(nums)
+    left_sum = 0
+    for i,num in enumerate(nums):
+        if left_sum == total_sum - left_sum - num:
+            return i
+        left_sum += num
+    return -1
+print(find_index([1, 7, 3, 6, 5, 6]))  # 3
+print(find_index([2, 1, -1]))          # 0
