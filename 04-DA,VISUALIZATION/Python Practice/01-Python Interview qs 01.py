@@ -476,3 +476,129 @@ def find_index(nums):
     return -1
 print(find_index([1, 7, 3, 6, 5, 6]))  # 3
 print(find_index([2, 1, -1]))          # 0
+
+print("----------------------10-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (New concept applied...defaultdict)
+# Problem: Given an array of strings, group all anagrams together.
+# Anagrams are words containing the same characters in a different order.
+#
+# Input:
+# ["eat", "tea", "tan", "ate", "nat", "bat"]
+#
+# Output:
+# [
+#     ["eat", "tea", "ate"],
+#     ["tan", "nat"],
+#     ["bat"]
+# ]
+# --------------------------------------------------------------------------------------------
+# Method 1 :
+# Just sort it and check equality
+def group_anagrams(arr):
+    result = []
+    new_arr = ["".join(sorted(x)) for x in arr]                     # Creting an array where all words are sorted
+    word_index = {}                                                 # store all same value words index
+    for index,word in enumerate(new_arr):
+        if word in word_index:
+            word_index[word].append(index)
+        else:
+            word_index[word] = [index]
+
+    for key,value in word_index.items():
+        curr_result = []
+        for i in value:
+            curr_result.append(arr[i])
+        result.append(curr_result)
+    return result
+print(group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"]))
+
+# ----------------------------------------------------------------
+# For each same type of Key we are placing all the values combination in dictionary
+# * What's the use of defaultdict here...if key present
+from collections import defaultdict
+# * Method 2 :
+def group_anagrams(words):
+    groups = defaultdict(list)                          # Whenever a key does not exist, create it automatically with an empty list [].
+    for word in words:
+        key = "".join(sorted(word))
+        groups[key].append(word)                        # If key exist just append; if not exist create [] then append
+
+    print(groups)                                       
+    return list(groups.values())                        # Give array of only values not keys
+print(group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"]))
+
+
+# METHOD 1: Sorting + Index Mapping
+# Logic: Sort each word to create a common key for anagrams.
+# Store the original indices of words having the same sorted key.
+# Finally, use those indices to build the grouped result.
+# Time: O(n * m log m) | Space: O(n * m)
+
+# METHOD 2: Sorting + defaultdict
+# Logic: Sort each word to create a common key.
+# Use defaultdict(list) to automatically create an empty list
+# for a new key, then append words having the same key.
+# Return all dictionary values as the final groups.
+# Time: O(n * m log m) | Space: O(n * m)
+
+print("----------------------11-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Good Approach)
+# Problem: Given a string containing only characters a, b, and c,
+# count the number of substrings that contain at least one occurrence of all three characters.
+#
+# Input:  "abcabc"
+# Output:
+# --------------------------------------------------------------------------------------------
+# We will use Sliding window but will not track real word, will track only indices
+# Problem : It will have issue...we are finding minimum possible window where all are present but it can be extended too
+
+# Method :
+# Store the last occurrence of a, b, c; 
+# min(last_seen)+1 counts all valid substrings ending at the current position.
+def substring_num(s):
+    last_seen = {
+        'a' : -1,
+        'b' : -1,
+        'c' : -1
+    }
+    count = 0
+    for i in range(len(s)):
+        last_seen[s[i]] = i
+        minimum = min(last_seen.values())
+        count += minimum + 1
+    return count
+print(substring_num("abcabc"))
+
+print("----------------------12-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Understanding question is more important)
+# Problem: Each balloon is represented by an interval [start, end] on the X-axis.
+# An arrow can burst all balloons that overlap at the point where the arrow is shot.
+# Find the minimum number of arrows required to burst all balloons.
+#
+# Input:
+# [[10, 16], [2, 8], [1, 6], [7, 12]]
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# Understanding :
+# 1-----6
+#   2-------8
+#         7-------12
+#              10-------16
+# Arrow shot in 1---6 that can burst 2---8 but not 7---12
+def min_arrows(arr):
+    # Sort the array based on end position on x_axis
+    final_arr = sorted(arr,key=lambda x:x[1])
+    print(final_arr)
+    arrow_positions = final_arr[0][1]
+    arrows = 1
+    for start,end in final_arr[1:]:
+        if start > arrow_positions:
+            arrows += 1
+            arrow_positions = end
+    return arrows
+print(min_arrows([[10, 16], [2, 8], [1, 6], [7, 12]]))
+
