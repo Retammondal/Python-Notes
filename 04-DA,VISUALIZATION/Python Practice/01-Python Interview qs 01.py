@@ -694,3 +694,198 @@ def next_greater_element(nums):
     return result
 
 print(next_greater_element([4, 5, 2, 10, 8]))
+
+print("----------------------15-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given a string containing words separated by spaces, reverse the order of the words.
+# Remove extra spaces between words and at the beginning or end.
+#
+# Input:
+# "  Python   is very powerful  "
+#
+# Output:
+# "powerful very is Python"
+# --------------------------------------------------------------------------------------------
+def reverse_order(sent):
+    sent_arr = sent.split()
+    sent_arr.reverse()
+    return " ".join(sent_arr)
+
+print(reverse_order("  Python   is very powerful  "))
+
+print("----------------------16-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given two strings, ransomNote and magazine,
+# determine whether the first string can be constructed using characters from the second string.
+# Each character in magazine can only be used once.
+#
+# Input:
+ransomNote = "aa"
+magazine = "aab"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+from collections import Counter
+def can_construct(ransomNote, magazine):
+    available = Counter(magazine)
+    for ch in ransomNote:
+        if available[ch] == 0:
+            return False
+        available[ch] -= 1
+    return True
+print(can_construct(ransomNote, magazine))
+
+print("----------------------17-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Good Methods...)
+# * Dictionary Method, learnt new Concept iter, next
+# * XOR Concept applied
+# Problem: Two strings are given. The second string contains all the characters
+# of the first string plus one additional character in a different position.
+# Find the additional character.
+#
+# Input:
+# s = "abcd"
+# t = "abcde"
+#
+# Output:
+# "e"
+# --------------------------------------------------------------------------------------------
+# Method 1 :
+# ❌ Fails for Repeeating Character
+# What if i get the set and take differnce of set
+def additional_character(s,t):
+    s_chr = set(s)
+    t_chr = set(t)
+    return t_chr - s_chr
+print(additional_character('abcd', 'abcde'))
+print(additional_character("a", "aa"))        # "a"❌
+
+# ------------------------------------------------------
+# * Method 2 :
+from collections import Counter
+
+def additional_character(s, t):
+    diff = Counter(t) - Counter(s)
+    return next(iter(diff))
+print(additional_character('abcd', 'abcde'))
+print(additional_character("a", "aa"))        
+
+# iter(diff) creates an iterator—a lightweight pointer that steps through the keys of diff one at a time.
+# next(...) pulls the very first key from that iterator ('e') and stops immediately.
+# We can get Differnce b/w two dictionary and compare both also
+
+# -----------------------------------------------------------
+# * Method 3 : XOR Operator
+# XORing a character with itself give 0 x^x = 0 ; XORing with 0 returns the character x^0 = x
+# XORing every character in s and t will cancel out all paired elem and keep rest
+def find_difference(s,t):
+    result = 0
+    for ch in s:
+        result ^= ord(ch)
+    for ch in t: 
+        result ^= ord(ch)
+    return chr(result)
+print(additional_character('abcd', 'abcde'))
+print(additional_character("a", "aa"))   
+
+print("----------------------18-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Good Process)
+# Problem: Given an array, count pairs of indices (i, j) such that:
+# - nums[i] == nums[j]
+# - i < j
+#
+# Input:  [1, 2, 3, 1, 1, 3]
+# Output: 4
+# --------------------------------------------------------------------------------------------
+# Method 1 :
+# We can do it obviously with 2 loops
+
+# Method 2 :
+# Try with one loop
+# We traverse the array once and keep track of the frequency of each number.
+# When we encounter a number, it can form a new pair with every previous occurrence of the same number.
+def num_identical_pairs(nums):
+    frequency = {}
+    pairs = 0
+    for num in nums:
+        if num in frequency:
+            pairs += frequency[num]
+        frequency[num] = frequency.get(num,0) + 1
+    return pairs
+print(num_identical_pairs([1, 2, 3, 1, 1, 3]))
+
+print("----------------------19-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Method 1 done by me...Method 2 approach is good)
+# Problem: Given an array where each element represents the height of a vertical line,
+# find two lines that together with the x-axis form a container holding the maximum water.
+#
+# Input:  [1, 8, 6, 2, 5, 4, 8, 3, 7]
+# Output: 49
+# --------------------------------------------------------------------------------------------
+# I have to find two maximum height..that's it..
+# Area = height x distance b/w them
+def max_area(lines):
+    max_area = 0
+    for left in range(len(lines)):
+        left_ele = lines[left]
+        for right in range(left+1,len(lines)):
+            right_ele = lines[right]
+            area = (right-left)*min(left_ele,right_ele)
+            max_area = max(max_area, area)
+    return max_area
+print(max_area([1, 8, 6, 2, 5, 4, 8, 3, 7]))
+
+# ----------------------------------------------------------
+# * Method 2 : Two Pointer Approach
+# Start with widest possible container...gradually decrease container
+# ? Why moving the Shorter pointer works?
+# You give up 1 unit of width in exchange for the chance to find a taller wall that increases the bottleneck height.
+def max_area(height):
+    left = 0
+    right = len(height)-1
+
+    maximum = 0
+
+    while left<right:
+        width = right-left
+        current_height = min(height[left], height[right])
+        area = width * current_height
+        maximum = max(maximum, area)
+
+        if height[left]<height[right]:
+            left += 1
+        else:
+            right -= 1
+    return maximum
+print(max_area([1, 8, 6, 2, 5, 4, 8, 3, 7]))
+
+print("----------------------20-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI(Known question but with diff approach)
+# Problem: Given an integer array,
+# rearrange it so that all even numbers appear before all odd numbers.
+# The relative order needs to be maintained.
+#
+# Input:  [3, 1, 2, 4, 7, 6]
+# Output: [6, 4, 2, 1, 7, 3]
+# --------------------------------------------------------------------------------------------
+# * Two Pointers Partitioning approach
+# keep all the event numbers before left pointer
+# keep all the odd numbers after right pointer
+def sort_by(nums):
+    left = 0
+    right = len(nums)-1
+    while left<right:
+        if nums[left]%2 == 0:
+            left += 1
+        elif nums[right]%2 != 0:
+            right -= 1
+        else:
+            nums[left],nums[right] = nums[right],nums[left]
+            left += 1
+            right -= 1
+    return nums
+print(sort_by([3, 1, 2, 4, 7, 6]))
