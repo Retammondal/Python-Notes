@@ -706,3 +706,58 @@ def numer_game(nums):
     
     return result
 print(numer_game([5, 4, 2, 3]))
+
+print("----------------------11-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Question is Easy but learnt a new concept of s.replace...)
+# Problem: Given a string and a target substring,
+# remove every occurrence of the target substring from the original string.
+# Find the Number of Removal
+#
+# Input:
+# String = "daabcbaabcbc"
+# Target = "abc"
+#
+# Output: "dab"
+# --------------------------------------------------------------------------------------------
+# Problem is substring in string only give value based on first occurance...how to make it or repeating 
+# Solution : while, untill the corresponding 'abc' is coming we need to remove that
+# "daabcbaabcbc" --> "dabaabcbc" --> "daabcbabc" --> "dab"
+
+# Method 1 :
+# Problem : Count will be wrong result
+def remove_occurance(s,t):
+    removal_count = 0
+    while t in s:
+        s = s.replace(t, "")
+        removal_count += 1
+    return s, removal_count
+print(remove_occurance("daabcbaabcbc", 'abc'))              # ❌ 2 ✅ 3
+
+# ---------------------------------------------------------------------
+# Method 2 :
+def remove_occurance(s,t):
+    removal_count = 0
+    while t in s:
+        s = s.replace(t, "", 1)
+        removal_count += 1
+    return s, removal_count
+print(remove_occurance("daabcbaabcbc", 'abc'))              # 3
+
+# * Key Difference:
+# s.replace("abc", "")
+#     Removes all CURRENT occurrences once.
+#     Problem : Will not check again..
+#
+# s.replace("abc", "", 1)
+#     Removes only the first occurrence.
+#     Problem : Will not check again..
+#
+# while "abc" in s:
+#     s = s.replace("abc", "", 1)
+#     Re-searches the updated string after every removal,
+#     allowing newly formed occurrences to be removed.
+#
+# while "abc" in s:
+#     s = s.replace("abc", "")
+#     Re-searches the updated string after every removal of all occurances once

@@ -602,3 +602,95 @@ def min_arrows(arr):
     return arrows
 print(min_arrows([[10, 16], [2, 8], [1, 6], [7, 12]]))
 
+print("----------------------13-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Very Good Question...Good Implementation)
+# Problem: Given a binary array,
+# find the maximum length of a contiguous subarray containing an equal number of zeroes and ones.
+#
+# Input:  [0, 1, 0, 0, 1, 1, 0]
+# Output: 4
+# --------------------------------------------------------------------------------------------
+# ! ❌ Wrong Method : Sliding Window
+# ** Why it failed ?
+# Sliding window needs a condition that changes in one direction.
+# Equal counts can become valid or invalid after either adding or removing a character,
+# so the condition is not predictable (not monotonic).
+def max_subarray(arr):
+    left = 0
+    freq = {0 : 0, 1: 0}
+    max_len = 0
+    for right,num in enumerate(arr):
+        freq[num] += 1
+        while freq[0] == freq[1]:
+            max_len = max(max_len, right-left+1)
+            # print(arr[left:right+1])
+            freq[arr[left]] -= 1
+            left += 1
+    return max_len
+print(max_subarray([0, 1, 0, 0, 1, 1, 0]))
+
+# ----------------------------------------------------
+# * Method:
+# * GOOD CONCEPT
+# Treat every 0 as -1 and every 1 as +1. A subarray has equal 0s and 1s if and only 
+# If the same prefix sum appears twice, the elements between those two positions must sum to 0. 
+# Since we converted 0 → -1 and 1 → +1, a sum of 0 means equal numbers of 0s and 1s.
+def max_subarray(arr):
+    first_seen = {0: -1}            # Storing all the first_seen of prefix_sum
+                                    # 0 at -1 to count subarrays starting from first
+    prefix_sum = 0
+    max_len = 0
+
+    for i, num in enumerate(arr):
+        prefix_sum += 1 if num == 1 else -1
+        if prefix_sum in first_seen:
+            max_len = max(max_len, i - first_seen[prefix_sum])
+        else:
+            first_seen[prefix_sum] = i
+        print(first_seen)
+        print(prefix_sum)
+
+    return max_len
+print(max_subarray([0, 1, 0, 0, 1, 1, 0]))
+
+print("----------------------14-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Know the Method, but today own Montonic Stack Method)
+# Problem: Given an array, find the next greater element for every element.
+# The next greater element is the first element to the right that is greater than the current element.
+# If no greater element exists, return -1.
+#
+# Input:  [4, 5, 2, 10, 8]
+# Output: [5, 10, 10, -1, -1]
+# --------------------------------------------------------------------------------------------
+# Method 1 :
+def next_greater_element(nums):
+    result = []
+    for i in range(len(nums)):
+        curr_greater = nums[i]
+        for j in range(i+1,len(nums)):
+            if nums[j] > curr_greater:
+                curr_greater = nums[j]
+                break
+        if curr_greater == nums[i]:
+            curr_greater = -1
+        result.append(curr_greater)
+    return result
+print(next_greater_element([4, 5, 2, 10, 8]))
+
+# -----------------------------------------------------
+# * Method 2 : Using Monotonic Stack
+# Wek are using a monotonic stack; by storing indices of elements that are still waiting for a greater element
+def next_greater_element(nums):
+    result = [-1] * len(nums)
+    stack = []                      # stores indices of elements waiting for a greater element
+
+    for i in range(len(nums)):
+        while stack and nums[i] > nums[stack[-1]]:
+            index = stack.pop()
+            result[index] = nums[i]
+        stack.append(i)
+    return result
+
+print(next_greater_element([4, 5, 2, 10, 8]))
