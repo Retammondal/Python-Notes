@@ -1,3 +1,5 @@
+# =======================================================================================
+print("-----------------------1---------------------------")
 import numpy as np
 import pandas as pd
 
@@ -8,7 +10,9 @@ data = {
 }
 
 df = pd.DataFrame(data)
+# =======================================================================================
 
+# Question :
 # Suppose a college wants to identify students who qualify for placement training.
 # Rules:
 # - Marks must be at least 600.
@@ -48,4 +52,36 @@ def verdict(attendance):
     else:
         return "Drop"
 df["Verdict"] = df["Attendance"].apply(verdict)
+print(df)
+
+
+# =======================================================================================
+print("-----------------------2---------------------------")
+
+data = {
+    'Student': ['Amit', 'Priya', 'Rahul', 'Sneha'],
+    'Marks': [85, 55, 75, 90],
+    'Attendance': [90, 95, 60, 80]
+}
+
+df = pd.DataFrame(data)
+# =======================================================================================
+
+# Question :
+# Suppose a student is eligible for placement training only if:
+# - Marks are at least 60.
+# - Attendance is at least 75%.
+
+# row-wise operation --> axis = 1
+# column-wise operation --> axis = 0
+
+def check_eligibility(row):
+    if row["Marks"] >= 60 and row["Attendance"] >= 75:
+        return "Eligible"
+    else:
+        return "Not Eligible"
+df["Eligibility"] = df.apply(
+    check_eligibility,
+    axis=1
+)
 print(df)

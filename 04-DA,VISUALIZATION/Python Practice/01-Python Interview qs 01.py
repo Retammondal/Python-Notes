@@ -771,9 +771,9 @@ def additional_character(s, t):
 print(additional_character('abcd', 'abcde'))
 print(additional_character("a", "aa"))        
 
-# iter(diff) creates an iterator—a lightweight pointer that steps through the keys of diff one at a time.
-# next(...) pulls the very first key from that iterator ('e') and stops immediately.
-# We can get Differnce b/w two dictionary and compare both also
+# *iter(diff) creates an iterator—a lightweight pointer that steps through the keys of diff one at a time.
+# *next(...) pulls the very first key from that iterator ('e') and stops immediately.
+# *We can get Differnce b/w two dictionary and compare both also
 
 # -----------------------------------------------------------
 # * Method 3 : XOR Operator
@@ -889,3 +889,310 @@ def sort_by(nums):
             right -= 1
     return nums
 print(sort_by([3, 1, 2, 4, 7, 6]))
+
+print("----------------------21-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem: Given an integer array, replace every element with
+# the greatest element among the elements to its right.
+# Replace the last element with -1.
+#
+# Input:  [17, 18, 5, 4, 6, 1]
+# Output: [18, 6, 6, 6, 1, -1]
+# --------------------------------------------------------------------------------------------
+# ❌ Wrong Method :
+# Here we are calculating rightmost greatest element than current..
+# But we need rightmost greater elements
+def greatest_element_right(arr):
+    ans = [-1] * len(arr)
+    stack = []
+    for i in range(len(arr)):
+        while stack and arr[i]>arr[stack[-1]]:
+            index = stack.pop()
+            ans[index] = arr[i]
+        stack.append(i)
+    print(ans)
+print(greatest_element_right([17, 18, 5, 4, 6, 1]))
+
+# -------------------------------------------------------
+# ✅ Method : We will come from right to left
+def replace_elements(arr):
+    maximum = -1
+    for i in range(len(arr)-1,-1,-1):
+        current = arr[i]
+        arr[i] = maximum                    # Directly mutating original arr
+        maximum = max(maximum, current)
+    return arr
+print(replace_elements([17, 18, 5, 4, 6, 1]))
+
+print("----------------------22-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Method 1 done by me, Method 2 not...but Method 1 implementation by me very nice.)
+# Problem: You have a flowerbed represented by an array containing 0 and 1.
+# - 0 represents an empty position.
+# - 1 represents a position where a flower already exists.
+# You cannot plant flowers in adjacent positions.
+#
+# Determine whether n new flowers can be planted without violating this condition.
+#
+# Input:
+# flowerbed = [1, 0, 0, 0, 1]
+# n = 1
+#
+# Output: True 1000000001
+# --------------------------------------------------------------------------------------------
+# * Method 1 :
+# Can we find for each 2 adjacent 1 how much space is there/ 0 is there
+#       if 1 0 --> 0 flower
+#       if 2 0 --> 0 flower
+#       if 3 0 --> 1 flower
+#       if 4 0 --> 1 flower
+#       if 5 0 --> 2 flower
+#       if 6 0 --> 2 flower
+#       if 7 0 --> 3 flower
+#       if 8 0 --> 3 flower
+# But in this case we have to also check for end cases --> starting or ending with 0
+#       if 1 0 --> 0 flower
+#       if 2 0 --> 1 flower
+#       if 3 0 --> 1 flower
+#       if 4 0 --> 2 flower
+#       if 5 0 --> 2 flower
+
+def new_flowers_plant(bed,n):
+    flower_position = []
+
+    for i in range(len(bed)):
+        if bed[i] == 1:
+            flower_position.append(i)
+    new_placed_count = 0
+
+    # Edge case: no existing flowers in the bed
+    if not flower_position:
+        return n <= (len(bed) + 1) // 2
+
+    # Middle gaps between adjacent flowers
+    for i in range(1,len(flower_position)):
+        zero_count = flower_position[i]-flower_position[i-1]-1
+        if zero_count > 0:
+            new_placed_count += (zero_count - 1)//2                 # ? Just identified from the pattern
+
+    # Left Edge cases
+    zero_count_left = flower_position[0]
+    zero_count_right = (len(bed) - 1) - flower_position[-1]
+    new_placed_count += zero_count_left // 2                        # ? Identified from the pattern
+    new_placed_count += zero_count_right // 2
+
+    return n <= new_placed_count
+print(new_flowers_plant([1, 0, 0, 0, 1],1))
+print(new_flowers_plant([1, 0, 0, 0, 1],2))
+print(new_flowers_plant([1, 0, 1, 0, 1],1))
+print(new_flowers_plant([0, 0, 1],1))
+print(new_flowers_plant([0, 0, 0],1))
+print(new_flowers_plant([0, 0, 0],2))
+print("---")
+# ------------------------------------------------------------
+# * Method 2 :
+# In every step keep checking if left and right element is also 0 or not...
+# if so change it to 1 immediately; why? if we not change next step will count again..
+def can_place_flowers(flowerbed,n):
+    count = 0
+    for i in range(len(flowerbed)):
+        if flowerbed[i] == 0:
+            left_empty = (i == 0 or flowerbed[i-1]==0)                      # left and right position
+                                                                            # also 0 or not
+            right_empty = (i==len(flowerbed)-1 or flowerbed[i+1]==0)
+            
+            if left_empty and right_empty:
+                flowerbed[i] = 1
+                count += 1
+            if count >= n:
+                return True
+    return count >= n
+print(can_place_flowers([1, 0, 0, 0, 1],1))
+print(can_place_flowers([1, 0, 0, 0, 1],2))
+print(can_place_flowers([1, 0, 1, 0, 1],1))
+print(can_place_flowers([0, 0, 1],1))
+print(can_place_flowers([0, 0, 0],1))
+print(can_place_flowers([0, 0, 0],2))
+
+
+# METHOD 1: Counting Available Positions Between Flowers
+# Logic: Store the indices of existing flowers.
+# For middle gaps, calculate possible flowers using (zero_count - 1)//2.
+# For leading and trailing gaps, calculate using zero_count//2.
+# If there are no existing flowers, maximum flowers = (length + 1)//2.
+# Time: O(n) | Space: O(n)
+
+# METHOD 2: Greedy Approach Using Left and Right Checks
+# Logic: Traverse the flowerbed and check whether the current position
+# and its left and right neighbours are empty.
+# If both neighbours are empty, plant a flower immediately and
+# update the position to 1 to prevent planting adjacent flowers.
+# Stop when the required number of flowers is planted.
+# Time: O(n) | Space: O(1)
+
+print("----------------------23-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem: Given an array sorted in non-decreasing order,
+# return a new array containing the squares of every element,
+# also sorted in non-decreasing order.
+#
+#
+# Input:  [-7, -3, 2, 3, 11]
+# Output: [4, 9, 9, 49, 121]
+# --------------------------------------------------------------------------------------------
+# Method 1 : We all know sorting
+
+# Method 2 : Mentos Method
+# We will get two point from left and right...squares of right will be placed right but before 
+# placing we will check with leftmost if it's greater or not..
+def sorted_squares(nums):
+    result = [0] * len(nums)
+
+    left = 0
+    right = len(nums)-1
+    position = len(nums)-1
+
+    while left <= right:
+        left_square = nums[left] ** 2
+        right_square = nums[right] ** 2
+        if left_square > right_square:
+            result[position] = left_square
+            left += 1
+        else:
+            result[position] = right_square
+            right -= 1
+        position -= 1
+    return result
+print(sorted_squares([-7, -3, 2, 3, 11]))
+
+print("----------------------24-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given an array of integers where each integer is between 1 and n,
+# find all elements that appear exactly twice.
+#
+# You must solve this using an additional space complexity of O(1), excluding the output.
+#
+# Input:  [4, 3, 2, 7, 8, 2, 3, 1]
+# Output: [3,2]
+# --------------------------------------------------------------------------------------------
+# Brute Force Method we know there are many...
+# ❌ Method 1: using set
+# ❌ Breaks if it appears even number of times..
+def present_twice(nums):
+    seen = set()
+    count = 0
+    for num in nums:
+        if num in seen:
+            count += 1
+            seen.remove(num)
+        else:
+            seen.add(num)
+    return set(nums)-seen
+print(present_twice([4, 3, 2, 11, 11, 7, 8, 2, 3, 1]))
+print(present_twice([4, 3, 2, 11, 11, 11, 7, 8, 2, 3, 1]))
+print(present_twice([4, 3, 2, 11, 11, 11, 11, 7, 8, 2, 3, 1]))
+
+# ---------------------------------------------------------------
+# ✅ Correct Method : Have to take seen for 1 time, 2 time and 3 time presence
+def present_twice(nums):
+    seen_1 = set()              # appeared at least 1 time >= 1time
+    seen_2 = set()              # appeared at least 2 time >= 3time
+    seen_3 = set()              # appeared at least 3 time >= 2time 
+    for num in nums:
+        if num in seen_2:       # Check >= 2 first -> becomes >= 3
+            seen_3.add(num)
+        elif num in seen_1:     # Otherwise check >= 1 -> becomes >= 2
+            seen_2.add(num)
+        else:                   # First time seeing num -> becomes >= 1
+            seen_1.add(num)
+        # * If we change this if-elif order will fail
+    return list(seen_2 - seen_3)
+print(present_twice([4, 3, 2, 11, 11, 7, 8, 2, 3, 1]))
+print(present_twice([4, 3, 2, 11, 11, 11, 7, 8, 2, 3, 1]))
+print(present_twice([4, 3, 2, 11, 11, 11, 11, 7, 8, 2, 3, 1]))
+
+# ----------------------------------------------------------------
+# * Mentos Method : Less Complexity
+# Trick : Here said integers from 1 to n; so we can think of placing the numbers in their indices posiiton
+# Assumption : All elements occurs at most 2 time..and all elements from 1 to n should be present
+def present_twice(nums):
+    result = []
+    for num in nums:
+        index = abs(num)-1
+        if nums[index]<0:
+            result.append(abs(num))
+        else:
+            nums[index] = -nums[index]
+    return result
+
+print(present_twice([4, 3, 2, 11, 11, 7, 8, 9, 10, 2, 3, 1]))
+
+print("----------------------25-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: An array originally contains numbers from 1 to n.
+#
+# Due to an error:
+# - One number appears twice.
+# - Another number is missing.
+# Find both numbers.
+#
+# Return the answer as [duplicate, missing].
+#
+# Input:  [1, 2, 2, 4]
+# Output: [2, 3]
+# --------------------------------------------------------------------------------------------
+# Method 1:
+# As 1 to n numbers are present we will give to thier index..if not present in index means missing
+def error_find(nums):
+    result = [-1] * len(nums)
+    duplicate = -1
+    missing = -1
+
+    for num in nums:
+        index = abs(num)-1
+        if result[index] == num:
+            duplicate = num
+        else:
+            result[index] = num
+    for i in range(len(result)):
+        if result[i] == -1:
+            missing = i+1
+            break
+    return [duplicate, missing]
+print(error_find([1, 2, 2, 4]))
+
+# -----------------------------------------------------------------
+# Method 2 :
+def error_find(nums):
+    freq = {}
+
+    duplicate = -1
+    missing = -1
+
+    for num in nums:
+        freq[num] = freq.get(num,0) + 1
+    
+    for num in range(1,len(nums)+1):
+        if num not in freq:
+            missing = num
+        elif freq[num] == 2:
+            duplicate = num
+    return [duplicate,missing]
+print(error_find([1, 2, 2, 4]))
+
+# METHOD 1: Index Mapping
+# Logic: Create a result array initialized with -1.
+# Place each number at its corresponding index (num - 1).
+# If that position is already occupied by the same number,
+# it indicates a duplicate.
+# Finally, the index containing -1 identifies the missing number.
+# Time: O(n) | Space: O(n)
+
+# METHOD 2: Frequency Dictionary
+# Logic: Count the frequency of each number using a dictionary.
+# Traverse the expected range from 1 to n.
+# Frequency 2 identifies the duplicate, while an absent key
+# identifies the missing number.
+# Time: O(n) | Space: O(n)
