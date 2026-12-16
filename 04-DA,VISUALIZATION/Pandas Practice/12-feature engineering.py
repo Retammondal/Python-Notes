@@ -1,3 +1,6 @@
+import pandas as pd
+import numpy as np
+
 # ==================================================
 # FEATURE ENGINEERING (DERIVING NEW COLUMNS)
 # ==================================================
@@ -5,6 +8,7 @@
 # Examples:
 #   - Firstname, lastname --> Full name
 #   - price, quantity     --> total amount
+
 
 # --------------------------------------------------
 # 1. ROW-WISE AGGREGATION WITH .apply(..., axis=1)
@@ -102,3 +106,82 @@ choices = ["Excellent", "Good", "Average"]
 
 df["Verdict"] = np.select(conditions, choices, "Needs Improvement")
 print(df)                                               # "Needs Improvement" acts as the default fallback
+
+
+# --------------------------------------------------
+# 5. CATEGORICAL FEATURES FROM NUMERICAL (apply() vs pd.cut())
+# Converting continuous numbers into labeled bins (categories).
+#
+# Marks range       Category
+#   0 - 49          Poor
+#  50 - 69          Average
+#  70 - 84          Good
+#  85 - 100         Excellent
+
+data = {
+    'Student': ['Amit', 'Priya', 'Rahul', 'Sneha', 'Karan', 'Neha'],
+    'Marks': [95, 82, 65, 35, 72, 48]
+}
+df = pd.DataFrame(data)
+
+# Method 1: Custom function with .apply()
+# Ques : Categorize student marks using a custom Python function?
+def apply_category(mark):
+    if mark < 50:
+        return "Poor"
+    elif mark < 70:
+        return "Average"
+    elif mark < 85:
+        return "Good"
+    else:
+        return "Excellent"
+
+df["Category"] = df["Marks"].apply(apply_category)      # Passes each value in Marks to apply_category()
+print(df)
+
+# Method 2: Binning with pd.cut() (Recommended for numeric ranges)
+# Syntax: pd.cut(x, bins, labels=None, right=True, include_lowest=False)
+#   - bins           -> list of bin edges (N edges create N - 1 bins)
+#   - labels         -> names for each resulting interval (matches bin count)
+#   - include_lowest -> makes the 1st interval closed on the left: [low, high]
+#                       for remaining intervals (default right=True): (low, high]
+
+# Ques : Bin student marks into Poor, Average, Good, Excellent using pd.cut()?
+df["Performance"] = pd.cut(
+    df["Marks"],
+    bins=[0, 50, 70, 85, 100],                          # Creates 4 intervals: [0,50], (50,70], (70,85], (85,100]
+    labels=["Poor", "Average", "Good", "Excellent"],    # 5 bin edges -> 4 labels required
+    include_lowest=True                                 # Includes 0 in the 1st interval only;
+                                                        # rest remain (lowest, highest] by default
+)
+print(df)
+
+# Boundary Note:
+# With bins=[0, 50, 70, 85, 100] and default right=True, exact marks of
+# 50, 70, and 85 land in the LOWER bucket (unlike apply_category's `<` checks).
+# To strictly match 0-49, 50-69, 70-84, 85-100 for integer marks:
+#   - Keep right=True  -> bins=[0, 49, 69, 84, 100]
+#   - Or right=False   -> bins=[0, 50, 70, 85, 101] (last edge must exceed 100)
+
+
+# --------------------------------------------------
+# 6. OPEN-ENDED BINS WITH float('inf') & NaN BEHAVIOR
+# Use float('inf') as the upper edge when there is no fixed maximum cap
+# (e.g., high spending, salary, or order amounts).
+# Note: Any value falling outside the defined bin edges becomes NaN
+# (e.g., negative numbers here since the lowest edge is 0).
+
+data = {
+    'Customer': ['Amit', 'Priya', 'Rahul', 'Sneha', 'Karan'],
+    'Spending': [500, 2500, 7000, 12000, 1800]
+}
+df = pd.DataFrame(data)
+
+# Ques : Group customer spending with no upper limit for 'Very High'?
+df['Spending_Category'] = pd.cut(
+    df['Spending'],
+    bins=[0, 1000, 5000, 10000, float('inf')],          # Anything > 10000 (like 12000) goes to 'Very High'
+    labels=['Low', 'Medium', 'High', 'Very High'],      # Values < 0 (outside range) become NaN
+    include_lowest=True                                 # Includes 0 in the 'Low' bucket: [0, 1000]
+)
+print(df)
