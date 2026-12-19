@@ -163,8 +163,9 @@ print(marks.quantile(0.25))                             # Output: 27.5
 print(marks.quantile([0.25, 0.75, 0.9]))                # Returns Series: 0.25->27.5, 0.75->62.5, 0.90->73.0
 
 
-# --------------------------------------------------
+# ==============================================================================
 # 9. QUARTILES (Q1, Q2, Q3) & INTERQUARTILE RANGE (IQR)
+# ==============================================================================
 # - Quartiles divide a sorted dataset into four equal parts (25% each):
 #     * Q1 (25th percentile) -> lower quartile
 #     * Q2 (50th percentile) -> median
@@ -174,14 +175,81 @@ print(marks.quantile([0.25, 0.75, 0.9]))                # Returns Series: 0.25->
 
 marks = pd.Series([10, 20, 30, 40, 50, 60, 70, 80])
 
-Q1 = marks.quantile(0.25)                               # 25th percentile -> 27.5
-Q2 = marks.quantile(0.50)                               # 50th percentile (median) -> 45.0
-Q3 = marks.quantile(0.75)                               # 75th percentile -> 62.5
+Q1 = marks.quantile(0.25)
+Q2 = marks.quantile(0.50)
+Q3 = marks.quantile(0.75)
 
-print("Q1:", Q1)                                        # Output: Q1: 27.5
-print("Q2:", Q2)                                        # Output: Q2: 45.0
-print("Q3:", Q3)                                        # Output: Q3: 62.5
+# Quest : How can we do this in one line?
+Q1, Q2, Q3 = marks.quantile([0.25, 0.50, 0.75])   # Destructuring Series values
+print(Q1, Q2, Q3)                                 # 27.5 45.0 62.5
 
-# Ques : Calculate the Interquartile Range (IQR)?
-iqr = Q3 - Q1                                           # 62.5 - 27.5 = 35.0 (middle 50% spread)
-print(iqr)                                              # Output: 35.0
+# Quest : Calculate the Interquartile Range (IQR)?
+iqr = Q3 - Q1
+print(iqr)                                        # 35.0
+
+
+# ------------------------------------------------------------------------------
+# 10. OUTLIER DETECTION USING IQR (Objective Rule)
+# ------------------------------------------------------------------------------
+# - An outlier is a value much higher or much lower than most values in a group.
+#   e.g., Scores: 10, 12, 14, 15, 500 -> 500 is an outlier.
+# - "Much higher/lower" is subjective; IQR converts it into an objective rule:
+#     * Lower Bound = Q1 - 1.5 * IQR
+#     * Upper Bound = Q3 + 1.5 * IQR
+# - Any value outside [Lower Bound, Upper Bound] is flagged as an outlier.
+
+marks = pd.Series([10, 20, 30, 40, 50, 60, 70, 80, 160])
+
+Q1, Q3 = marks.quantile([0.25, 0.75])
+iqr = Q3 - Q1
+lower = Q1 - (1.5 * iqr)
+upper = Q3 + (1.5 * iqr)
+
+print(iqr, lower, upper)                          # 40.0 -30.0 130.0
+outliers = marks[(marks < lower) | (marks > upper)]
+print(outliers)                                   # 8    160
+
+# ----------------------------------------------------------
+# Quest : How many outliers and what are those in salary?
+salary = pd.Series([
+    20000, 22000, 25000, 27000, 30000,
+    32000, 35000, 38000, 40000, 200000
+])
+
+q1, q3 = salary.quantile([0.25, 0.75])
+iqr = q3 - q1
+lower = q1 - (1.5 * iqr)
+upper = q3 + (1.5 * iqr)
+
+outliers = salary[(salary < lower) | (salary > upper)]
+print(len(outliers))                              # 1
+print(outliers)                                   # 9    200000
+
+
+# ------------------------------------------------------------------------------
+# 11. CORRELATION & COVARIANCE
+# ------------------------------------------------------------------------------
+# - Correlation measures the strength and direction of a linear relationship
+#   between two numeric variables (unit-free coefficient from -1 to +1):
+#     * +1 : Perfect positive linear relationship (both rise together)
+#     *  0 : No linear relationship (curved/nonlinear pattern may still exist)
+#     * -1 : Perfect negative linear relationship (one rises, other drops)
+# - Covariance (.cov()) measures direction only (units depend on the data).
+
+data = {
+    'Study_Hours': [1, 2, 3, 4, 5, 6, 7, 8],
+    'Marks':       [35, 40, 50, 55, 65, 70, 80, 90],
+    'Sleep_Hours': [8, 7, 8, 6, 7, 6, 5, 5]
+}
+df = pd.DataFrame(data)
+
+# Study_Hours & Marks -> Positively correlated
+corr_study = df["Study_Hours"].corr(df["Marks"])
+print(corr_study)                                 # 0.9965...
+
+# Sleep_Hours & Marks -> Negatively correlated
+corr_sleep = df["Sleep_Hours"].corr(df["Marks"])
+print(corr_sleep)                                 # -0.8920...
+
+# Full correlation matrix across all numeric columns
+print(df.corr())

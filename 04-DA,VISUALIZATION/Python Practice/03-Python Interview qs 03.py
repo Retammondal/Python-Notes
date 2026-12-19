@@ -423,11 +423,130 @@ print(compare_first_small([1, 2, 3, 6], [2, 3, 4, 5]))
 
 print("----------------------10-----------------------")
 # --------------------------------------------------------------------------------------------
-# Problem: Given an integer array,
-# find the maximum product possible by multiplying any three numbers.
+# * VVI (method 2 is good)
+# Problem: Given a list of words and two different target words,
+# find the minimum distance between their positions.
 #
-# nums = [1, 2, 3, 4]
-# Output: 24
+# Input:
+words = [
+    "practice", "makes", "perfect",
+    "coding", "makes"
+]
+#
+# word1 = "coding"
+# word2 = "practice"
+#
+# Output: 3
 # --------------------------------------------------------------------------------------------
-# Sorting and get top 3 products --> will it help always NO! fails for negative numbers
-# Then we have to check multiple cases
+def minimum_distance(words,word1,word2):
+    if word1 not in words or word2 not in words:
+        return 
+    word1_occ = [i for i,num in enumerate(words) if num==word1]
+    word2_occ = [i for i,num in enumerate(words) if num==word2]
+    # print(word1_occ)
+    # print(word2_occ)
+    i = 0
+    j = 0
+    min_distance = float('inf')
+    while i<len(word1_occ) and j<len(word2_occ):
+        first = word1_occ[i]
+        second = word2_occ[j]
+        min_distance = min(min_distance, abs(first-second))
+        # print(min_distance)
+        if first<second:
+            i += 1
+        else:
+            j += 1
+    return min_distance
+print(minimum_distance(words, "makes", "coding"))
+print(minimum_distance(words, "practice", "coding"))
+
+# -----------------------------------------------------
+# * Method 2 :
+# Keep track of last seen indices and calculate distance....For minimum it will be okay
+def minimum_distance(words,word1,word2):
+    pos1 = -1
+    pos2 = -1
+    minimum = float('inf')
+    for i in range(len(words)):
+        if words[i] == word1:
+            pos1 = i
+        if words[i] == word2:
+            pos2 = i
+        if pos1 != -1 and pos2 != -1:
+            distance = abs(pos1-pos2)
+            minimum = min(minimum, distance)
+    return minimum
+print(minimum_distance(words, "makes", "coding"))
+print(minimum_distance(words, "practice", "coding"))       
+# ========================================================
+# METHOD 1: Store Occurrence Indices + Two Pointers
+# Logic: Store all occurrence indices of both target words separately.
+# Use two pointers to compare their positions and calculate the minimum
+# absolute distance.
+# Move the pointer pointing to the smaller index because a closer
+# pair can only be found by advancing it.
+
+# METHOD 2: Single Traversal + Last Seen Indices
+# Logic: Track the latest positions of both target words.
+# Whenever either word is encountered, update its position.
+# If both positions are available, calculate their distance
+# and update the minimum.
+
+print("----------------------11-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI(Very simple but interpreted wrong..😅)
+# Problem: Given two strings a and b, find the length of the longest uncommon subsequence.
+# An uncommon subsequence is a subsequence of one string that is not a subsequence of the other.
+#
+# Input:
+# a = "aba"
+# b = "cdc"
+#
+# Output: 3
+# --------------------------------------------------------------------------------------------
+# For longest possible subsequence we have to take from first to end and one after one we can remove
+# Problem is removing one from first may not be the ans but removing from last can be..
+# ❌ Wrong Approach
+# Very Simple : if they are not equal longest one will be ans
+def find_length(a,b):
+    if a == b:
+        return -1
+    return max(len(a),len(b))
+print(find_length('aba','cdc'))
+print(find_length('aaa','aaa'))
+
+print("----------------------12-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given two strings s and t, determine whether s is a subsequence of t.
+# A subsequence preserves character order, but characters do not need to be consecutive.
+#
+# Input:
+s = "abc"
+t = "ahbgdc"
+#
+# Output: True
+# --------------------------------------------------------------------------------------------
+# Method 1:
+def subsequence(s,t):
+    i = 0
+    for ch in s:
+        while i<len(t) and t[i] != ch:
+                i += 1
+        if i >= len(t):
+            return False
+        i += 1                  # Move already matched character in t
+    return True
+print(subsequence(s,t))
+
+# Method 2 :
+# Loop through both using while and when match go forward for both..if not match only go for t
+def subsequence(s,t):
+    i = 0
+    j = 0
+    while i<len(s) and j<len(t):
+        if s[i] == t[j]:
+            i += 1
+        j += 1
+    return i == len(s)
+print(subsequence(s,t))
