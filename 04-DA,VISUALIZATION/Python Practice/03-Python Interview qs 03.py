@@ -282,3 +282,152 @@ def largest_possible_number(nums):
     result = "".join(nums_str_sort)
     
     return "0" if result[0] == "0" else result      # handle [0,0,0] -> '000' -> '0'
+
+print("----------------------6-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Method 1 done by me...Method 2 is unique...k%n i failed to implement)
+# Problem: Given an integer array, rotate it to the right by k positions.
+#
+# Input:
+# nums = [1, 2, 3, 4, 5, 6, 7]
+# k = 3
+#
+# Output: [5, 6, 7, 1, 2, 3, 4]
+# --------------------------------------------------------------------------------------------
+# * Idea : 
+# Rotate by Left --> left se k position aagee
+# Rotate by right --> left se (len(arr)-k) position aagee
+
+# Method 1 :
+# Circular Array Problems --> We will double the array and count from k
+def rotate_array(nums,k):
+    n = len(nums)
+    if n == 0:
+        return
+    k = k % n
+
+    circular_arr = nums+nums
+    start = n-k
+    # return circular_arr[k:len(nums)+k]            # rotate by left
+    return circular_arr[start:len(nums)+start]      # rotate by right
+print(rotate_array([1, 2, 3, 4, 5, 6, 7], 3))
+print(rotate_array([1, 2, 3, 4, 5, 6, 7], 2))
+
+# ---------------------------------------------------------
+# * Method 2 : 
+# Reverse all elements First : [7, 6, 5, 4, 3, 2, 1]
+# Reverse from first to k : [5,6,7]...
+# Reverse the rest also : [5,6,7,1,2,3,4]
+def rotate(nums,k):
+    n = len(nums)
+    if n == 0:
+        return
+    k = k % n                       # Why is that?
+                                    # if k >= len(nums); it start again from 1 to k
+    def reverse(left,right):
+        while left < right:
+            nums[left], nums[right] = nums[right],nums[left]
+            left += 1
+            right -= 1
+    reverse(0,n-1)
+    reverse(0,k-1)
+    reverse(k,n-1)
+    return nums
+print(rotate([1, 2, 3, 4, 5, 6, 7], 3))
+
+# ===================================================
+# METHOD 1: Circular Array Using Concatenation
+# Logic: Duplicate the original array by concatenating it with itself.
+# Start at index n-k and extract n elements to get the right rotation.
+# Time: O(n) | Space: O(n)
+
+# METHOD 2: Three Reversals (In-Place)
+# Logic: First reverse the entire array.
+# Then reverse the first k elements and the remaining n-k elements.
+# This places the last k elements at the beginning while preserving order.
+# Time: O(n) | Space: O(1)
+            
+print("----------------------7-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given an integer array, sort it based on the frequency of elements.
+#
+# Rules:
+# 1. Elements with lower frequency should appear first.
+# 2. If two elements have the same frequency, the larger element should appear first.
+#
+# Input:  [1, 1, 2, 2, 2, 3]
+# Output: [3, 1, 1, 2, 2, 2]
+# --------------------------------------------------------------------------------------------
+from collections import Counter
+# Sort on basis of Frequence
+def sort_basis_of_frequence(nums):
+    freq = Counter(nums)
+    sorted_nums = sorted(nums, key=lambda x:(freq[x],-x))
+    return sorted_nums
+print(sort_basis_of_frequence([1, 1, 2, 2, 2, 3]))
+print(sort_basis_of_frequence([1, 1, 2, 2, 2, 3, 3, 3]))
+
+print("----------------------8-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem: Given an array of integers where each integer is between 1 and n,
+# find all elements that appear exactly twice.
+#
+# You must solve this using an additional space complexity of O(1), excluding the output.
+#
+# Input:  [4, 3, 2, 7, 8, 2, 3, 1]
+# Output: [2,3]
+# --------------------------------------------------------------------------------------------
+# * Good Understanding :
+# where each integer is between 1 and n == 
+# It means every number in the array must be between 1 and n (inclusive); n is length of array
+
+
+# Numbers b/w 1 and n it means we can go with index number
+def find_double_exist(nums):
+    output = []
+    for num in nums:
+        idx = abs(num)-1                 # Index position in nums array
+        if nums[idx] < 0:
+            output.append(abs(num))
+        else:
+            nums[idx] = -nums[idx]
+    return output
+print(find_double_exist([4, 3, 2, 7, 8, 2, 3, 1]))
+
+
+print("----------------------9-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given two arrays sorted in increasing order,
+# find the smallest value that appears in both arrays.
+# Return -1 if there is no common value.
+#
+# Input:
+# nums1 = [1, 2, 3, 6]
+# nums2 = [2, 3, 4, 5]
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+def compare_first_small(arr1,arr2):
+    i = 0
+    j = 0
+    while i < len(arr1) and j < len(arr2):
+        if arr1[i] == arr2[j]:
+            return arr1[i]
+        elif arr1[i] > arr2[j]:
+            j += 1
+        elif arr1[i] < arr2[j]:
+            i += 1
+    return -1
+print(compare_first_small([1, 2, 3, 6], [2, 3, 4, 5]))
+
+print("----------------------10-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given an integer array,
+# find the maximum product possible by multiplying any three numbers.
+#
+# nums = [1, 2, 3, 4]
+# Output: 24
+# --------------------------------------------------------------------------------------------
+# Sorting and get top 3 products --> will it help always NO! fails for negative numbers
+# Then we have to check multiple cases

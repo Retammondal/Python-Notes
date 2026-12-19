@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 
 # ==================================================
-# PANDAS: DESCRIPTIVE STATISTICS (MEAN, MAX, MEDIAN, MODE, STD)
+# PANDAS: DESCRIPTIVE STATISTICS (MEAN, STD, PERCENTILES, IQR)
 # ==================================================
 # 1. SETUP STUDENT MARKS DATASET
 
@@ -98,15 +98,90 @@ print(employees['Department'].mode())                   # Output: 0    IT (IT=3,
 
 
 # --------------------------------------------------
-# 5. STANDARD DEVIATION (.std()) — MEASURING SPREAD
-# - Standard deviation measures how spread out values are around the mean.
+# 5. VARIANCE (.var()) & STANDARD DEVIATION (.std())
+# - Variance measures the average squared distance from the mean.
+# - Standard deviation = Square root of Variance (back in original units).
 #   * Low std  -> values are tightly clustered near the mean.
 #   * High std -> values are widely scattered away from the mean.
-# - Note: Pandas `.std()` computes sample std (ddof=1) by default.
+# - Note: Pandas `.var()` and `.std()` use sample formula (ddof=1) by default.
 
 class_a = pd.Series([48, 49, 50, 51, 52])               # Mean = 50; tightly packed around 50
 class_b = pd.Series([20, 35, 50, 65, 80])               # Mean = 50; widely spread from 20 to 80
 
+# Ques : Find mean, variance, and standard deviation of Class A?
+print(class_a.mean())                                   # Output: 50.0
+print(class_a.var())                                    # Output: 2.5 (sample variance)
+print(class_a.std())                                    # Output: ~1.58 (sqrt(2.5), low spread)
+
 # Ques : Which class has more standard deviation?
-print(class_a.std())                                    # Output: ~1.58 (low spread / consistent)
 print(class_b.std())                                    # Output: ~23.72 (high spread / variable)
+
+
+# --------------------------------------------------
+# 6. COUNTING MISSING & NON-MISSING VALUES
+# - `marks.size` counts ALL elements (including NaN/None).
+# - `marks.count()` counts ONLY non-missing (valid) values.
+
+marks = pd.Series([50, 60, 70, None, 90])               # None converts to NaN (float64 Series)
+
+# Ques : Count the missing values and non-missing values?
+missing_count = np.isnan(marks).sum()                   # Counts NaN -> 1 (safe on numeric Series;
+                                                        # use marks.isna().sum() for text/mixed types)
+non_missing_count = marks.size - missing_count          # Method 1: total size (5) - missing (1) = 4
+non_missing_count = marks.count()                       # Method 2: counts only non-missing values = 4
+print(missing_count, non_missing_count)                 # Output: 1 4
+
+
+# --------------------------------------------------
+# 7. RANGE (MAX - MIN)
+# - Range measures total spread between the highest and lowest values.
+# - Formula: Range = max - min
+# - Note: Pandas `.max()` and `.min()` skip NaN values automatically.
+
+# Ques : Calculate the range of marks?
+range_math = marks.max() - marks.min()                  # 90.0 - 50.0 = 40.0 (NaN ignored)
+print(range_math)                                       # Output: 40.0
+
+
+# --------------------------------------------------
+# 8. PERCENTILES (np.percentile() & .quantile())
+# - 90th percentile means 90% of values are equal to or lower than that value.
+# - `np.percentile()` takes 0 to 100 | `Series.quantile()` takes 0.0 to 1.0.
+# - Both use linear interpolation by default for values between indices.
+
+marks = pd.Series([10, 20, 30, 40, 50, 60, 70, 80])     # 8 sorted values
+
+# Ques : Find the median (50th percentile) using percentile/quantile?
+median_percentile = np.percentile(marks, 50)            # NumPy (0-100 scale) -> 45.0
+median_percentile = marks.quantile(0.5)                 # Pandas (0.0-1.0 scale) -> 45.0
+print(median_percentile)                                # Output: 45.0 (avg of 40 and 50)
+
+# Ques : Calculate the 25th percentile?
+print(marks.quantile(0.25))                             # Output: 27.5
+
+# Ques : Calculate 25th, 75th, and 90th percentiles at once?
+print(marks.quantile([0.25, 0.75, 0.9]))                # Returns Series: 0.25->27.5, 0.75->62.5, 0.90->73.0
+
+
+# --------------------------------------------------
+# 9. QUARTILES (Q1, Q2, Q3) & INTERQUARTILE RANGE (IQR)
+# - Quartiles divide a sorted dataset into four equal parts (25% each):
+#     * Q1 (25th percentile) -> lower quartile
+#     * Q2 (50th percentile) -> median
+#     * Q3 (75th percentile) -> upper quartile
+# - IQR = Q3 - Q1 -> measures the spread of the middle 50% of the data
+#   (less sensitive to extreme outliers than Range).
+
+marks = pd.Series([10, 20, 30, 40, 50, 60, 70, 80])
+
+Q1 = marks.quantile(0.25)                               # 25th percentile -> 27.5
+Q2 = marks.quantile(0.50)                               # 50th percentile (median) -> 45.0
+Q3 = marks.quantile(0.75)                               # 75th percentile -> 62.5
+
+print("Q1:", Q1)                                        # Output: Q1: 27.5
+print("Q2:", Q2)                                        # Output: Q2: 45.0
+print("Q3:", Q3)                                        # Output: Q3: 62.5
+
+# Ques : Calculate the Interquartile Range (IQR)?
+iqr = Q3 - Q1                                           # 62.5 - 27.5 = 35.0 (middle 50% spread)
+print(iqr)                                              # Output: 35.0
