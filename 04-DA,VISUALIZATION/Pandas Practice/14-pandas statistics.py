@@ -82,6 +82,7 @@ print(mean2, median2)                                   # Output: 858.333... 35.
 # - `.mode()` returns the most frequently occurring value(s) as a Series
 #   (returns multiple entries if there is a tie).
 # - Works on BOTH numeric and categorical/string columns.
+# - * If No duplicates --> then give whole series back
 
 marks = pd.Series([10, 20, 30, 20, 40, 20, 50])         # 20 appears 3 times; rest appear once
 print(marks.mode())                                     # Output: 0    20 (Series)
@@ -229,12 +230,26 @@ print(outliers)                                   # 9    200000
 # ------------------------------------------------------------------------------
 # 11. CORRELATION & COVARIANCE
 # ------------------------------------------------------------------------------
-# - Correlation measures the strength and direction of a linear relationship
-#   between two numeric variables (unit-free coefficient from -1 to +1):
+# - Correlation (.corr()) measures the strength and direction of a linear
+#   relationship between two numeric variables (unit-free, range: -1 to +1):
 #     * +1 : Perfect positive linear relationship (both rise together)
 #     *  0 : No linear relationship (curved/nonlinear pattern may still exist)
 #     * -1 : Perfect negative linear relationship (one rises, other drops)
-# - Covariance (.cov()) measures direction only (units depend on the data).
+#
+# - Covariance (.cov()) measures how two variables change together relative to
+#   their averages (means):
+#     * +ve : Both increase or decrease together
+#     * -ve : Opposite trends (one increases, the other decreases)
+#     *  0  : No clear linear co-movement
+#
+# Correlation vs. Covariance:
+# +---------------------------------------------+----------------------------------------------+
+# | Correlation                                 | Covariance                                   |
+# +---------------------------------------------+----------------------------------------------+
+# | 1. Strength + direction of linear relation  | 1. Direction of joint variation only         |
+# | 2. Fixed range: -1 to +1                    | 2. No fixed numerical range                  |
+# | 3. Unit-free (standardized)                 | 3. Unit depends on units of both variables   |
+# +---------------------------------------------+----------------------------------------------+
 
 data = {
     'Study_Hours': [1, 2, 3, 4, 5, 6, 7, 8],
@@ -243,13 +258,69 @@ data = {
 }
 df = pd.DataFrame(data)
 
-# Study_Hours & Marks -> Positively correlated
+# Pairwise correlation between two columns
 corr_study = df["Study_Hours"].corr(df["Marks"])
-print(corr_study)                                 # 0.9965...
+print(corr_study)                                 # 0.9965... (positive)
 
-# Sleep_Hours & Marks -> Negatively correlated
 corr_sleep = df["Sleep_Hours"].corr(df["Marks"])
-print(corr_sleep)                                 # -0.8920...
+print(corr_sleep)                                 # -0.8920... (negative)
 
 # Full correlation matrix across all numeric columns
-print(df.corr())
+print(np.round(df.corr(), 2))
+
+# Correlation of one column ("Marks") with all other numeric columns
+# df["Marks"].corr()                              # ❌ Wrong (missing 'other' Series)
+# df.corr()["Marks"]                              # ✅ Right (picks 'Marks' column Series)
+print(np.round(df.corr()["Marks"], 2))
+
+# Full covariance matrix
+print(np.round(df.cov(), 2))
+
+
+import pandas as pd
+import numpy as np
+
+# ------------------------------------------------------------------------------
+# 12. SUMMARY STATISTICS WITH df.describe()
+# ------------------------------------------------------------------------------
+# - For NUMERIC columns (default), returns:
+#     * count : Number of non-missing values
+#     * mean  : Average
+#     * std   : Standard deviation
+#     * min   : Minimum value
+#     * 25%   : First quartile (Q1)
+#     * 50%   : Median (Q2)
+#     * 75%   : Third quartile (Q3)
+#     * max   : Maximum value
+#
+# - For STRING / CATEGORICAL columns (`include='str'` or `include=['str']`), returns:
+#     * count  : Non-null values
+#     * unique : Number of distinct values
+#     * top    : Most frequent value
+#     * freq   : Frequency of the most common value
+
+data = {
+    'Study_Hours': [1, 2, 3, 4, 5, 6, 7, 8],
+    'Marks':       [35, 40, 50, 55, 65, 70, 80, 90],
+    'Sleep_Hours': [8, 7, 8, 6, 7, 6, 5, 5],
+    'Name':        ['Amit', 'Priya', 'Rahul', 'Sneha', 'Karan', 'Rahul', 'Sneha', 'Karan'],
+    'Department':  ['IT', 'HR', 'IT', 'Finance', 'IT', 'IT', 'Finance', 'IT']
+}
+df = pd.DataFrame(data)
+
+# Default: Numeric columns only (string columns are ignored)
+print(np.round(df.describe(), 2))
+
+# Summary for a single column (both produce the same Series)
+print(df["Marks"].describe())
+print(df.describe()["Marks"])
+
+# Summary for multiple specific columns (both produce the same DataFrame)
+print(df[["Marks", "Study_Hours"]].describe())
+print(df.describe()[["Marks", "Study_Hours"]])
+
+# ----------------------------------------------------------
+# df.describe() on Mixed DataFrames (Numeric + String Columns)
+print(df.describe())                          # Numeric columns only (skips strings)
+print(df.describe(include='str'))             # String columns only (skips min, max, 25%, etc.)
+print(df.describe(include='all'))             # ALL columns (non-applicable stats show as NaN)
