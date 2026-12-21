@@ -1,6 +1,8 @@
 import pandas as pd
 import numpy as np
 
+print("----------------------1-----------------------")
+# --------------------------------------------------------------------------------------------
 data = {
     'Study_Hours': [1, 2, 3, 4, 5, 6, 7, 8],
     'Marks': [35, 40, 50, 55, 65, 70, 80, 90],
@@ -61,3 +63,82 @@ print("Std Deviation : ", std)
 # Find Students scoring above 75 percentile?
 score_75 = df["total"].quantile(0.75)
 print(df["Student"][df["total"]>score_75])
+
+print("----------------------2-----------------------")
+# --------------------------------------------------------------------------------------------
+import pandas as pd
+
+data = {
+    'Product': ['Laptop', 'Mobile', 'Tablet', 'Laptop', 'Mobile'],
+    'Quantity': [2, 5, 3, 1, 4],
+    'Price': [50000, 20000, 15000, 50000, 20000]
+}
+
+df = pd.DataFrame(data)
+
+# Ques : Revenue for Each product
+df["Revenue"] = df.prod(axis=1, numeric_only=True)
+print(df)
+
+# Ques : Calculate Total Revenue, Average Revenue
+print("Total Revenue :", df["Revenue"].sum())
+print("Average Revenue :", df["Revenue"].mean())
+
+# Ques : Details of Highest and Lowest Revenue products?
+print("Highest Revenue Product Details:")
+print(df[df["Revenue"]==df["Revenue"].max()])
+
+print("Lowest Revenue Product Details:")
+print(df[df["Revenue"]==df["Revenue"].min()])
+
+print("----------------------3-----------------------")
+# --------------------------------------------------------------------------------------------
+data = {
+    'Employee': ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
+    'Salary': [25000, 30000, 35000, 40000, 45000, 50000, 55000, 100000],
+    'Experience': [1, 2, 3, 4, 5, 6, 7, 10],
+    'Performance': [60, 65, 70, 75, 80, 85, 90, 95]
+}
+
+df = pd.DataFrame(data)
+
+# Ques : Calculate avg salary of Employees?
+print("Avg Salary of employees : ", df["Salary"].mean())
+
+# Ques : Find the median salary?
+print("Median Salary of employees : ", df["Salary"].median())
+
+# Find the minimum and maximum salary?
+print("Maximum Salary :", df["Salary"].max())
+print("Minimum Salary :", df["Salary"].min())
+
+# Find the Standard Deviation, variance of Salaries?
+print("Std deviation :", df["Salary"].std().round(2))
+print("Variance :", df["Salary"].var().round(2))
+
+# Find the 25th, 50th, 75th percentiles of salaries?
+print('25th % :', df["Salary"].quantile(0.25))
+print('50th % :', df["Salary"].quantile(0.50))
+print('75th % :', df["Salary"].quantile(0.75))
+
+# Calculate the correlation b/w experience and performance?
+# * DO their order matter --> No
+print("Correlation b/w Experience and Performance")
+print(df["Experience"].corr(df["Performance"]).round(2))
+print(df["Performance"].corr(df["Experience"]).round(2))
+
+# Find the Range of Salaries?
+def find_range(series):
+    maximum = series.max()
+    minimum = series.min()
+    return maximum-minimum
+print("Range :", find_range(df["Salary"]))
+
+# Identify the poitential salary outliers using the IQR method?
+def outlier_find(series):
+    q1,q3 = series.quantile([0.25, 0.75])
+    iqr = q3-q1
+    lower = q1 - (1.5*iqr)
+    upper = q3 + (1.5*iqr)
+    return series[(series < lower) | (series > upper)]
+print(outlier_find(df["Salary"]))

@@ -204,7 +204,19 @@ print(same_sum([10, 4, -8, 7]))
 
 # ---------------------------------------------
 # * Method 2 : Prefix Sum + Hash Map
-
+def same_sum(nums):
+    target = sum(nums)
+    curr_sum = 0
+    pref_sum_count = {0:1}
+    count = 0
+    for num in nums:
+        curr_sum += num
+        prev_sum = curr_sum - target
+        count += pref_sum_count.get(prev_sum,0)
+        pref_sum_count[curr_sum] = pref_sum_count.get(curr_sum, 0) + 1
+    return count
+print(same_sum([10, 4, -8, 7]))
+print(same_sum([3, -3, 3]))
 
 print("----------------------6-----------------------")
 # --------------------------------------------------------------------------------------------
@@ -313,3 +325,149 @@ def right_max(nums):
     return nums
 print(right_max([17, 18, 5, 4, 6, 1]))
 
+print("----------------------9-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: A DNA sequence consists of characters A, C, G, and T.
+# Given a DNA string, find all 10-character-long sequences that occur more than once.
+#
+# Input:
+s = "AAAAACCCCCAAAAACCCCCCAAAAAGGGTTT"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# Hint : Use Sliding Window
+# Occur more than once we no need to store it's count
+def longest_sequence(s):
+    seen = set()
+    result = set()              # Why set? - if result comes > 2 then it will cancels out
+    for i in range(len(s)-10+1):
+        sub_sequence = s[i:i+10]
+        if sub_sequence in seen:
+            result.add(sub_sequence)
+        else:
+            seen.add(sub_sequence)
+    return list(result)
+
+print(longest_sequence(s))
+
+print("----------------------10-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Easy Question but learnt Counter <= comparison ; all; freq.items())
+# Problem: You are given:
+# - A list of words.
+# - A string called chars.
+# A word can be formed if all its characters are available in chars, considering character frequencies.
+#
+# Return the sum of the lengths of all words that can be formed.
+#
+# Input:
+# words = ["cat", "bt", "hat", "tree"]
+# chars = "atach"
+#
+# Output: 6
+# --------------------------------------------------------------------------------------------
+# Method 1
+def word_length(words,chars):
+    chars_freq = Counter(chars)
+    result = ""
+    for word in words:
+        word_freq = Counter(word)
+        if word_freq <= chars_freq:
+            result += word
+    return len(result)
+print(word_length(["cat", "bt", "hat", "tree"], "atach"))
+
+# * Problem : 
+# Python version: Comparing Counter objects with <= (multiset inclusion) was added in Python 3.10. 
+# On Python 3.9 or earlier, word_freq <= chars_freq raises a TypeError.
+# Method 2 : use all
+def word_length(words,chars):
+    chars_freq = Counter(chars)
+    result = ""
+    for word in words:
+        word_freq = Counter(word)
+        if all(count <= chars_freq[ch] for ch,count in word_freq.items()):
+            result += word
+    return len(result)
+print(word_length(["cat", "bt", "hat", "tree"], "atach"))
+
+# * NOTES:
+# word_freq.items() returns character-frequency pairs.
+# count <= chars_freq[ch] checks whether enough characters are available.
+# all() returns True only if every condition is True.
+
+print("----------------------11-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given two sentences, return all words that appear exactly once in both sentences.
+#
+# Input:
+s1 = "this apple is sweet boy"
+s2 = "this apple is sour boy cute"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+def one_word(s1,s2):
+    s1 = s1.split()
+    s2 = s2.split()
+    if len(s2)>len(s1):
+        s1,s2 = s2,s1
+    s1_freq = Counter(s1)
+    s2_freq = Counter(s2)
+    result = []
+    for ch,count in s1_freq.items():
+        if ch in s2_freq and count == 1 and count == s2_freq[ch]:
+            result.append(ch)
+    return result
+    
+print(one_word(s1,s2))
+
+print("----------------------12-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given two sentences, return all words that appear exactly once accross both sentences.
+#
+# Input:
+s1 = "this apple is sweet boy"
+s2 = "this apple is sour boy cute"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+def uncommon_from_sentence(s1,s2):
+    words = s1.split() + s2.split()
+    freq = Counter(words)
+    result = [word for word,count in freq.items() if count == 1]
+    return result
+print(uncommon_from_sentence(s1,s2))
+    
+print("----------------------13-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Learnt freq.most_common() & re.findall())
+# Problem: Given a paragraph and a list of banned words,
+# return the most frequently occurring word that is not banned.
+# The paragraph may contain punctuation and uppercase letters.
+#
+# Input:
+# paragraph = "Bob hit a ball, the hit BALL flew far after it was hit."
+#
+# banned = ["hit"]
+# Output: "ball"
+# --------------------------------------------------------------------------------------------
+import re
+def most_common_word(paragraph, banned):
+    words = re.findall(r"[a-z]+",paragraph.lower())
+    banned_words = set(banned)              # b/c multiple banned words can be
+    valid_words = [word for word in words if word not in banned_words]
+    freq = Counter(valid_words)
+    return freq.most_common(1)[0][0]
+print(most_common_word("Bob hit a ball, the hit BALL flew far after it was hit.", ["hit"]))
+
+# * NOTE :
+# frequency.most_common()     # All elements sorted by frequency in array
+# frequency.most_common(1)    # Top 1 in array
+# frequency.most_common(3)    # Top 3 in array
+
+# frequency.most_common(1)[0]     # ('apple', 3)
+# frequency.most_common(1)[0][0]  # 'apple'
+# frequency.most_common(1)[0][1]  # 3
+
+# * NOTE :
+# re.findall() finds all non-overlapping matches of a regex pattern in a string and returns them as a list
