@@ -471,3 +471,246 @@ print(most_common_word("Bob hit a ball, the hit BALL flew far after it was hit."
 
 # * NOTE :
 # re.findall() finds all non-overlapping matches of a regex pattern in a string and returns them as a list
+
+print("----------------------14-----------------------")
+# --------------------------------------------------------------------------------------------
+# *** VVI (Leanrt Python Counter Intersection; Counter.elements(); Nested List Comprehension)
+# Problem: Given an array of strings, return all characters that appear in every string.
+# If a character appears multiple times in every string, include it that many times in the answer.
+#
+# Input:
+# words = ["bella", "label", "roller"]
+#
+# Output: ['e','l','l']
+# --------------------------------------------------------------------------------------------
+# * Method 1 :
+def chr_repeat(words):
+    if not words:
+        return 
+    initial_word = words[0]
+    initial_word_counter = Counter(initial_word)
+    result = []
+    for word in words[1:]:
+        word_counter = Counter(word)
+        for ch,count in initial_word_counter.items():
+            initial_word_counter[ch] = min(initial_word_counter.get(ch,0),word_counter.get(ch,0))       
+    result = [ch for ch,count in initial_word_counter.items() for _ in range(count)]                # * Nested List Comprehension
+    return result
+print(chr_repeat(["bella", "label", "roller"]))
+
+# * Nested List Comprehension
+# Syntax: [expression for item in iterable for subitem in sub_iterable]
+# Loops execute from left to right, just like regular nested loops.
+
+# --------------------------------------------------------------
+# * Method 2 :
+def chr_repeat(words):
+    if not words:
+        return 
+    initial_word = words[0]
+    common = Counter(initial_word)
+    for word in words[1:]:
+        common = common & Counter(word)                 # Also can be written as:
+                                                        # common &= Counter(word)
+    return list(common.elements())
+print(chr_repeat(["bella", "label", "roller"]))
+
+# * Python Counter Speciality:
+# 1. Counter Intersection (&)
+#    Keeps only common keys with their minimum counts.
+# 2. Counter.elements()
+#    Returns an iterator containing each key repeated by its count.
+#    Ignores keys with counts <= 0.
+
+# Key Points:
+# &                  -> Intersection (minimum frequency)
+# common.elements()  -> Iterator of repeated elements
+# list()             -> Converts iterator into a list
+
+print("----------------------15-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given a string representing a license key and an integer k, reformat the string so that:
+# - All letters are uppercase.
+# - Groups contain exactly k characters, except the first group.
+# - Groups are separated by hyphens.
+# - Existing hyphens are removed.
+#
+# Input:
+# s = "5F3Z-2e-9-w"
+# k = 4
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# Remove - 
+# Convert lowercase to uppercase
+# Divide chr into group of k separated by - except the first group(that can be of any length)
+# May be we can't spread all in k character...so rest will be included in first group
+
+def string_format(s,k):
+    cleaned = s.replace("-","").upper()
+    result = []
+    first_group_len = len(cleaned) % k                # What is this?
+                                                # Whatever will be left will be given to first group
+    if first_group_len > 0:
+        result.append(cleaned[:first_group_len])
+    for i in range(first_group_len, len(cleaned), k):
+        result.append(cleaned[i:i+k])
+    
+    return "-".join(result)
+print(string_format("5F3Z-2e-9-we5t", 4))
+print(string_format("5F3Z-2e-9-w", 2))
+
+# Method 2 :
+# I have to came from right to left ; so that rest gropus came in first spliting
+def string_format(s,k):
+    cleaned = s.replace("-","").upper()
+    result = []
+    i = len(cleaned)-1
+    while i >= k:
+        result.append(cleaned[i-k+1:i+1])
+        i -= k
+    result.append(cleaned[:i+1])
+    result.reverse()
+    return "-".join(result)
+print(string_format("5F3Z-2e-9-we5t", 4))
+print(string_format("5F3Z-2e-9-w", 2))
+
+print("----------------------16-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given two non-negative integers represented as strings, return their sum as a string.
+# You cannot convert the complete strings into integers directly.
+#
+# Input:
+# num1 = "11"
+# num2 = "123"
+#
+# Output: "134"
+# --------------------------------------------------------------------------------------------
+# Hint :
+# Start with two pointers at the last index of each string.
+# Extract one digit from each string and convert only those digits to integers.
+
+def add_two_integer(s1,s2):
+    i = len(s1)-1
+    j = len(s2)-1
+    carry = 0
+    result = []
+
+    while i >= 0 and j >= 0:
+        num1 = int(s1[i])
+        num2 = int(s2[j])
+        curr_sum = num1 + num2 + carry
+        carry = curr_sum // 10
+        result.append(str(curr_sum % 10))
+        # print(num1,num2, curr_sum)
+        i -= 1
+        j -= 1
+    
+    if i < j:               # Taking so that everytime i is greater
+        i,j = j,i
+        s1,s2 = s2,s1
+
+    while i >= 0:
+        curr_sum = int(s1[i]) + carry
+        carry = curr_sum // 10
+        result.append(str(curr_sum % 10))
+        i-=1
+
+    if carry:                               # IF carry left over then has to add
+        result.append(str(carry))
+
+    return "".join(result[::-1])
+
+print(add_two_integer("19", "123"))
+print(add_two_integer("12", "34"))    # "46"
+print(add_two_integer("19", "1234"))  # "1253"
+# print(112 % 10)                  # Give last one
+# print(112 // 10)                 # Give first all except last one
+
+
+# -------------------------------------------------------------
+# Method 2 :
+def add_two_integer(s1,s2):
+    i = len(s1)-1
+    j = len(s2)-1
+    carry = 0
+    result = []
+
+    while i >= 0 or j >= 0 or carry:
+        num1 = int(s1[i]) if i >= 0 else 0              # Why is this..if i ends up then it will given 0
+        num2 = int(s2[j]) if j >= 0 else 0
+
+        curr_sum = num1 + num2 + carry
+        carry = curr_sum // 10
+        result.append(str(curr_sum % 10))
+
+        i -= 1
+        j -= 1
+    return "".join(result[::-1])
+print(add_two_integer("19", "123"))
+print(add_two_integer("12", "34"))    # "46"
+print(add_two_integer("19", "1234"))  # "1253"
+
+print("----------------------17-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: You are given two strings of equal length.
+# You can choose exactly two positions in one string and swap their characters.
+# Determine whether the two strings can become equal after at most one such swap.
+#
+# Input:
+# s1 = "bank"
+# s2 = "kanb"
+#
+# Output: True
+# --------------------------------------------------------------------------------------------
+# If get position of each chr and check if two characters only has separate position..Done
+def one_swap(s1,s2):
+    if len(s1) != len(s2):
+        return False
+    
+    differences = []
+    for i in range(len(s1)):
+        if s1[i] != s2[i]:
+            differences.append(i)
+
+    if len(differences) == 0:
+        return True
+    if len(differences) != 2:
+        return False
+
+    p,q = differences
+    return (
+        s1[p] == s2[q] and s1[q] == s2[p]
+    )
+print(one_swap("bank", "kanb"))
+print(one_swap("attack", "defenc"))
+
+print("----------------------18-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Sometimes when typing a name, a character may be pressed for a longer time and appear multiple times.
+#
+# Given two strings:
+# - name: The original intended name.
+# - typed: The actual typed string.
+# Determine whether typed could have been produced by long-pressing some characters in name.
+#
+# Input:
+# name = "alex"; 'saeed'
+# typed = "aaleex"; 'ssaaedd'
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+def type_mistake(name,typed):
+    i = 0
+    j = 0
+    while j < len(typed):
+        if i < len(name) and name[i] == typed[j]:
+            i += 1
+            j += 1
+        elif j > 0 and typed[j] == typed[j-1]:
+            j += 1
+        else:
+            return False
+    return i == len(name)
+print(type_mistake("alex", 'aaleex'))
+print(type_mistake("saeed", 'ssaaedd'))
