@@ -162,6 +162,7 @@ print(max_sum_subarray([4, 2, 4, 5, 6]))
 
 print("----------------------4-----------------------")
 # --------------------------------------------------------------------------------------------
+# *** VVI (Learnt about Combinations..)
 # Problem: Given an array of integers, choose four elements such that the product difference is maximized.
 # The product difference is: (a*b) - (c*d)
 # Find the maximum possible value.
@@ -174,27 +175,28 @@ print("----------------------4-----------------------")
 # Have to find maximum a*b and minimum c*d --> to get difference maximized
 def max_difference(nums):
     nums.sort()
-
     return (nums[-1]*nums[-2]) - (nums[0]*nums[1])
 
 print(max_difference([5, 6, 2, 7, 4]))
 print(max_difference([-5, -4, 1, 2, 3]))
+
+# * This Method will fail if there is negative Numbers...
+# We have to check this difference for every combinations possible
 from itertools import combinations
-
 def max_difference(nums):
-    answer = float("-inf")
+    max_ans = float('-inf')
 
-    for a, b, c, d in combinations(nums, 4):
-        answer = max(
-            answer,
+    for a,b,c,d in combinations(nums,4):            # Give all combination of 4
+        max_ans = max(
+            max_ans,
             abs(a*b - c*d),
             abs(a*c - b*d),
             abs(a*d - b*c)
         )
-
-    return answer
+    return max_ans
 print(max_difference([5, 6, 2, 7, 4]))
 print(max_difference([-5, -4, 1, 2, 3]))
+
 
 print("----------------------5-----------------------")
 # --------------------------------------------------------------------------------------------
