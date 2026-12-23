@@ -145,3 +145,7 @@ print(outlier_find(df["Salary"]))
 
 # Ques : Find the Mode of Performance Scores?
 print(df["Performance"].mode())                     # No repetiation is there so all will get entry
+
+
+print("----------------------4-----------------------")
+# --------------------------------------------------------------------------------------------

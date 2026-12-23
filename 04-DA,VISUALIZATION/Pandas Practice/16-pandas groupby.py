@@ -1,9 +1,9 @@
 import pandas as pd
 
-# ==============================================================================
+# ==================================================
 # PANDAS: GROUPBY() & AGGREGATION
-# ==============================================================================
-# 1. PURPOSE & CORE CONCEPT (Split - Apply - Combine)
+# ==================================================
+# 1. PURPOSE, CORE CONCEPT (Split - Apply - Combine) & CHEAT SHEET
 # - df.groupby() splits a DataFrame into groups based on shared column values,
 #   applies an aggregation (sum, mean, count, etc.) independently to each group,
 #   and combines the results into a new Series or DataFrame.
@@ -21,57 +21,58 @@ import pandas as pd
 #               Note: Use `nunique(dropna=False)` to count NaN as a unique value.
 #
 # Common Aggregation Functions:
-# +------------+---------------------------+------------+---------------------------+
 # | Function   | Purpose                   | Function   | Purpose                   |
-# +------------+---------------------------+------------+---------------------------+
+# |------------|---------------------------|------------|---------------------------|
 # | sum()      | Total                     | count()    | Non-missing count         |
 # | mean()     | Average                   | size()     | Total number of rows      |
 # | median()   | Middle value              | std()      | Standard deviation        |
 # | min()      | Minimum                   | var()      | Variance                  |
 # | max()      | Maximum                   | nunique()  | Number of unique values   |
-# +------------+---------------------------+------------+---------------------------+
-# ==============================================================================
 
-
-print("-----------------------1------------------------")
+print("-------------------------1------------------------")
+# --------------------------------------------------
 # 2. BASIC GROUPBY vs MANUAL FILTERING
+
 data = {
     'Student': ['Amit', 'Rahul', 'Priya', 'Sneha', 'Karan', 'Neha'],
     'Branch':  ['CSE',  'ECE',   'CSE',   'ECE',   'MECH',  'CSE'],
     'Marks':   [85,     75,      90,      80,      70,      95]
 }
 df = pd.DataFrame(data)
-print(df)
+print(df)                                               # Displays 6-row student DataFrame
 
 grouped = df.groupby("Branch")
-print(grouped)                                          # DataFrameGroupBy object
+print(grouped)                                          # Returns a lazy DataFrameGroupBy object
 
-# Total marks per branch
+# Ques : Total marks per branch?
 print(df.groupby("Branch")["Marks"].sum())              # CSE: 270 | ECE: 155 | MECH: 70
 
 # Manual filtering (slow & repetitive)
-cse_avg  = df[df["Branch"] == "CSE"]["Marks"].mean()
-mech_avg = df[df["Branch"] == "MECH"]["Marks"].mean()
-ece_avg  = df[df["Branch"] == "ECE"]["Marks"].mean()
-print(cse_avg, ece_avg, mech_avg)                       # 90.0 77.5 70.0
+cse_avg  = df[df["Branch"] == "CSE"]["Marks"].mean()    # 90.0
+mech_avg = df[df["Branch"] == "MECH"]["Marks"].mean()   # 70.0
+ece_avg  = df[df["Branch"] == "ECE"]["Marks"].mean()    # 77.5
+print(cse_avg, ece_avg, mech_avg)                       # Output: 90.0 77.5 70.0
 
 # Shortcut with groupby()
 avg_series = df.groupby("Branch")["Marks"].mean()
 print(avg_series)                                       # CSE: 90.0 | ECE: 77.5 | MECH: 70.0
-print(avg_series["CSE"], avg_series["MECH"], avg_series["ECE"])  # 90.0 70.0 77.5
+print(avg_series["CSE"], avg_series["MECH"], avg_series["ECE"])
+                                                        # Output: 90.0 70.0 77.5
 
 # Keep grouping column as a normal column (index becomes 0, 1, 2...)
 print(df.groupby("Branch", as_index=False)["Marks"].mean())
+                                                        # Returns a flat DataFrame instead of a Series
 
 # Iterating to inspect every group
 for branch, group_data in grouped:
-    print("Branch:", branch)
-    print(group_data)
+    print("Branch:", branch)                            # Prints group key (e.g., 'CSE')
+    print(group_data)                                   # Prints sub-DataFrame for that branch
     print("--------------------")
 
-
-print("-----------------------2------------------------")
+print("-------------------------3------------------------")
+# --------------------------------------------------
 # 3. DEPARTMENT SALARY AGGREGATIONS
+
 emp_data = {
     'Employee':   ['Amit', 'Rahul', 'Priya', 'Sneha', 'Karan', 'Neha'],
     'Department': ['IT',   'HR',    'IT',    'HR',    'Finance', 'Finance'],
@@ -83,9 +84,10 @@ print(emp_df.groupby("Department")["Salary"].mean())    # Finance: 50000 | HR: 5
 print(emp_df.groupby("Department")["Salary"].sum())     # Finance: 100000 | HR: 100000 | IT: 120000
 print(emp_df.groupby("Department")["Salary"].count())   # Finance: 2 | HR: 2 | IT: 2
 
-
-print("-----------------------3------------------------")
+print("-------------------------4------------------------")
+# --------------------------------------------------
 # 4. count() vs size() vs agg() WITH MISSING VALUES (NaN / None)
+
 nan_data = {
     'Employee':   ['Amit', 'Rahul', 'Raj', 'Sneha', 'Karan'],
     'Department': ['IT',   'IT',    'HR',  'HR',    'IT'],
@@ -93,8 +95,105 @@ nan_data = {
 }
 nan_df = pd.DataFrame(nan_data)
 
-print(nan_df.groupby("Department")["Salary"].count())   # HR: 1 | IT: 2  (skips None)
-print(nan_df.groupby("Department").size())              # HR: 2 | IT: 3  (includes None)
+print(nan_df.groupby("Department")["Salary"].count())   # HR: 1 | IT: 2  (skips None/NaN)
+print(nan_df.groupby("Department").size())              # HR: 2 | IT: 3  (includes None/NaN)
 
-# Multiple aggregations at once using .agg()
 print(nan_df.groupby("Department")["Salary"].agg(["max", "min"]))
+                                                        # Multiple aggregations at once using .agg()
+
+print("-------------------------5------------------------")
+# --------------------------------------------------
+# 5. MULTI-COLUMN GROUPBY & ORDERING (Department & Gender)
+# Does column order matter in groupby()?
+#   - For the groups & values themselves -> NO (same combinations & math).
+#   - For the MultiIndex level hierarchy & sort order -> YES!
+#     * `["Gender", "Department"]` makes Gender level 0 (outer) -> .loc["Female"] works.
+#     * `["Department", "Gender"]` makes Department level 0 (outer) -> .loc["IT"] works.
+#   - Unlike SQL's ORDER BY (where column order always changes sort priority),
+#     groupby() only uses order for output index hierarchy & default sorting.
+
+data = {
+    'Employee':   ['Amit', 'Rahul', 'Priya', 'Sneha',
+                   'Karan', 'Neha', 'Rohan', 'Pooja'],
+    'Department': ['IT', 'IT', 'HR', 'HR',
+                   'IT', 'HR', 'Finance', 'Finance'],
+    'Gender':     ['Male', 'Male', 'Female', 'Female',
+                   'Male', 'Female', 'Male', 'Female'],
+    'Salary':     [50000, 60000, 45000, 55000,
+                   70000, 65000, 40000, 50000]
+}
+df = pd.DataFrame(data)
+
+# Inspecting each (Gender, Department) group
+group = df.groupby(["Gender", "Department"])
+for key, group_df in group:
+    print("Group:", key)                                # Tuple key, e.g., ('Female', 'Finance')
+    print(group_df)                                     # Sub-DataFrame for that combination
+    print("-------------------------------------")
+
+# Ques : What is the average salary for each Gender and Department combination?
+mean_salary = df.groupby(["Gender", "Department"])["Salary"].mean()
+print(mean_salary)                                      # Series with 2-level MultiIndex (Gender, Department)
+                                                        # 0: (Female, Finance) -> 50000.0
+                                                        # 1: (Female, HR)      -> 55000.0
+                                                        # 2: (Male,   Finance) -> 40000.0
+                                                        # 3: (Male,   IT)      -> 60000.0
+
+# Flattening MultiIndex into regular columns (two equivalent ways)
+mean_salary_flat = df.groupby(
+    ["Gender", "Department"], as_index=False
+)["Salary"].mean()
+print(mean_salary_flat)                                 # Returns normal DataFrame (index: 0, 1, 2, 3)
+print(mean_salary_flat.iloc[3])                         # Row 3 -> Male, IT, 60000.0
+
+# Ques : What is the max salary for each Gender and Department combination?
+print(df.groupby(["Gender", "Department"], as_index=False)["Salary"].max())
+                                                        # Method 1: as_index=False keeps flat columns
+
+print(df.groupby(["Gender", "Department"])["Salary"].max().reset_index())
+                                                        # Method 2: .reset_index() converts MultiIndex to cols
+
+print("-------------------------6------------------------")
+# --------------------------------------------------
+# 6. MULTIPLE AGGREGATIONS (.agg()) & SUMMARY (.describe())
+# - `.agg(["fn1", "fn2"])` computes multiple stats in a single groupby pass.
+# - `.describe()` outputs full summary statistics per group:
+#   count, mean, std, min, 25%, 50%, 75%, max.
+#   (Note: `std` is NaN for groups containing only 1 row, e.g., Finance/Female.)
+
+# Ques : For every Department and Gender, what is the average and total salary?
+print(df.groupby(["Department", "Gender"])["Salary"].agg(["mean", "sum"]).reset_index())
+                                                        # Computes mean and sum together as flat columns
+
+# Ques : Show complete statistical summary per Department and Gender?
+print(df.groupby(["Department", "Gender"])["Salary"].describe())
+                                                        # count, mean, std, min, 25%, 50%, 75%, max per group
+
+print("-------------------------7------------------------")
+# --------------------------------------------------
+# 7. MULTIINDEX ACCESSING: .loc[] vs .iloc[]
+# Grouping by multiple columns creates a hierarchical index (MultiIndex):
+#   - Level 0 (outer) : Gender      ('Female', 'Male')
+#   - Level 1 (inner) : Department  ('Finance', 'HR', 'IT')
+#
+# - .loc[]  -> Selects values using index LABELS (level 0 first, or tuples).
+# - .iloc[] -> Selects values using integer POSITIONS (ignores index labels).
+
+result = df.groupby(["Gender", "Department"])["Salary"].mean()
+
+# --- .loc[] Label-Based Selection ---
+print(result.loc["Female"])                             # All departments for Female (outer level drops,
+                                                        # leaving Department as the new index)
+
+# print(result.loc["Finance"])                          # ❌ KeyError: 'Finance' is level 1, not level 0!
+
+print(result.loc[("Female", "Finance")])                # Specific tuple (Gender, Department) -> 50000.0
+print(result.loc[("Female", "HR")])                     # Specific tuple -> 55000.0
+
+print(result.loc[[("Female", "HR"), ("Male", "IT")]])   # List of tuples selects multiple combinations
+
+# --- .iloc[] Position-Based Selection ---
+print(result.iloc[0])                                   # First entry -> (Female, Finance): 50000.0
+print(result.iloc[3])                                   # Fourth entry -> (Male, IT): 60000.0
+print(result.iloc[0:2])                                 # First two entries (positions 0 and 1)
+print(result.iloc[[0, 2]])                              # Specific positions 0 and 2 (Female/Finance, Male/Finance)
