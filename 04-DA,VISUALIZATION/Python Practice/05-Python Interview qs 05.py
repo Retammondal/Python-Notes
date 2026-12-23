@@ -349,3 +349,271 @@ def chunk_create(arr):
             chunks += 1
     return chunks
 print(chunk_create([1, 0, 2, 3, 4]))
+
+print("----------------------10-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem: Given a binary string containing only 0 and 1,
+# find the minimum number of character changes required to make it alternating.
+#
+# An alternating string has no two adjacent characters that are the same.
+#
+# Input:
+# s = "1111"
+# --------------------------------------------------------------------------------------------
+# Getting maximum number of even or odd positions will give the answer...
+# Hint :
+# Pattern 1 : 0101
+# Pattern 2 : 1010
+# Start with pattern 1 if i is even, pattern 1 expect 0 ; i is odd, pattern 1 expect 1
+# If the actual character is different, increase the mismatch count.
+#
+# pattern1_changes = mismatch
+# pattern2_changes = len(s) - mismatch
+# ? Why ? B/c pattern2 is exactly opposite of pattern 1
+
+def not_alternating(s):
+    pattern1_changes = 0
+    for i in range(len(s)):
+        if i % 2 == 0 and s[i] != '0':
+            pattern1_changes += 1
+        elif i % 2 != 0 and s[i] != '1':
+            pattern1_changes += 1
+    pattern2_changes = len(s) - pattern1_changes
+    return min(pattern1_changes, pattern2_changes)
+
+print(not_alternating("1111"))
+print(not_alternating("11111"))
+print(not_alternating("0100"))
+print(not_alternating("010101"))
+
+print("----------------------11-----------------------")
+# --------------------------------------------------------------------------------------------
+# ** VVI
+# Problem: You are given a substitution key and an encoded message.
+# The key defines a mapping between the first occurrence of each distinct letter and the English alphabet in order.
+# Spaces remain unchanged.
+# Decode the message using this mapping.
+#
+# Input:
+key = "the quick brown fox jumps over the lazy dog"
+message = "vkbs bs t suepuv"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# First occurance index : key.find("alphabet")
+# ❌ Wrong :
+# in key if there is duplicates...all the order is going to be destroyed
+def decode(key,message):
+    key = "".join(key.split())
+    alphabet = "abcdefghijklmnopqrstuvwxyz"
+
+    update_message = ""
+    for me in message:
+        if me == " ":
+            update_message += me
+        else:
+            update_message += alphabet[key.find(me)]
+    # return update_message
+
+    print(key)
+    print(key.find("t"))
+    print(alphabet[key.find("t")])
+print(decode(key, message))
+
+# ------------------------------------------------------
+# * Method 1 :
+# "".join({'hello': 1, 'gello': 2})
+# s = "abcab"
+# dict.fromkeys(s)
+# * dict.fromkeys() creates a dictionary using elements of an iterable as keys, assigning the same value to each key.
+# * .join(dictionary) --> will join it based on keys
+
+def decode(key,message):
+    key = key.replace(" ", "")
+    key = "".join(dict.fromkeys(key))
+    alphabet = "abcdefghijklmnopqrstuvwxyz"
+
+    update_message = ""
+    for me in message:
+        if me == " ":
+            update_message += me
+        else:
+            update_message += alphabet[key.find(me)]
+    return update_message
+print(decode(key, message))
+
+# -----------------------------------------------------
+# ** Method 2 :
+# What if we create a dictionary of mapping of each character in key with original one..
+# {t: a, h : b, e : c}
+def decode(key,message):
+    mapping = {" " : " "}               # Why? b/c " " will be given as space " "
+    idx = 0
+    for ch in key:
+        if ch != " " and ch not in mapping:
+            mapping[ch] = chr(ord('a') + idx)
+            idx += 1
+        
+    return "".join(mapping[ch] for ch in message)
+print(decode(key, message))
+
+print("----------------------12-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given a balanced parentheses string, calculate its score using these rules:
+# - () has a score of 1.
+# - AB has a score of A + B.
+# - (A) has a score of 2 x A.
+#
+# Input:
+# s = "(()(()))"
+#
+# Output: 6
+# "()"       # Score = 1
+# "(())"     # Score = 2
+# "((()))"   # Score = 4
+# "()()"     # Score = 2
+# --------------------------------------------------------------------------------------------
+
+# def decode(s):
+    
+print("----------------------13-----------------------")
+# --------------------------------------------------------------------------------------------
+# *** VVI
+# Problem: Given a string containing lowercase letters and parentheses,
+# remove the minimum number of parentheses to make the string valid.
+#
+# A valid string must satisfy:
+# - Every opening parenthesis must have a corresponding closing parenthesis.
+# - Every closing parenthesis must have a corresponding opening parenthesis before it.
+#
+# Input:
+# s = "lee(t(c)o)de)"
+# --------------------------------------------------------------------------------------------
+def min_remove_to_make_valid(s):
+    result = []
+    open_counts= 0
+    for ch in s:
+        if ch == "(":
+            open_counts += 1
+            result.append(ch)
+        elif ch == ")":
+            if open_counts > 0:
+                open_counts -= 1
+                result.append(ch)
+        else:
+            result.append(ch)
+    
+    # Have to remove excess '(' from the right
+    final_result = []
+
+    for ch in reversed(result):
+        if ch == "(" and open_counts > 0:
+            open_counts -= 1
+        else:
+            final_result.append(ch)
+    return "".join(reversed(final_result))
+
+print(min_remove_to_make_valid("lee(t(c)o)de)"))   # "lee(t(c)o)de"
+print(min_remove_to_make_valid("l(ee(t(c)o)de)"))  # "l(ee(t(c)o)de)"
+print(min_remove_to_make_valid("Hello))((Guy"))            # "HelloGuy"
+
+print("----------------------14-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Use Stack to encounter cascading effect in adjacent removal things)
+# Problem: A string is considered good if it does not contain two adjacent characters
+# that are the same letter but in different cases.
+#
+# aA -> Not good
+# mM -> Not good
+# ab -> Good
+#
+# Input:
+# s = "leEeetcode"
+# Output : "leetcode"
+# --------------------------------------------------------------------------------------------
+# ❌ Wrong Method : Can be done but too complicated
+# print(chr(ord("a") - 32))             Returns A
+def good_string(s):
+    updated_string = ""
+    i = 0
+    while i < len(s)-1:
+        if chr(ord(s[i]) - 32) == s[i+1] or chr(ord(s[i]) + 32) == s[i+1]:
+            i += 2
+        updated_string += s[i]
+        i += 1
+    if i < len(s):                          # Edge cases
+        updated_string += s[-1]
+    print(updated_string)
+print(good_string("leEeetcode"))
+print(good_string("abBA"))
+
+# --------------------------------------------------------
+# ✅ Method : Use a Stack
+# * Stack lets you compare the new character with most recent surviving character,
+# so cascading removals like 'abBA' -> 'aA' -> '' happen automatically
+def good_string(s):
+    stack = []
+    for ch in s:
+        if stack and stack[-1] != ch and stack[-1].lower() == ch.lower():
+            stack.pop()
+        else:
+            stack.append(ch)
+    return "".join(stack)
+print(good_string("leEeetcode"))
+print(good_string("RabBAeetam"))
+
+print("----------------------15-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: A robot starts at the origin (0, 0).
+#
+# It receives a sequence of instructions:
+# - U: Move up.
+# - D: Move down.
+# - L: Move left.
+# - R: Move right.
+# Determine whether the robot returns to its starting position after completing all instructions.
+#
+# Input:
+# moves = "UD"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# Assuming each instruction will take to 1 unit displacement
+# Maintain a axis system --> x-y
+def robot_instruction(moves):
+    position = {'x' : 0, 'y' : 0}
+    for move in moves:
+        if move == "U":
+            position['y'] += 1
+        elif move == "D":
+            position['y'] -= 1
+        elif move == "R":
+            position['x'] += 1
+        elif move == "L":
+            position['x'] -= 1
+    return all(i == 0 for i in position.values())
+print(robot_instruction("UD"))
+print(robot_instruction("UDR"))
+print(robot_instruction("UDRL"))
+print(robot_instruction("RULD"))
+
+# ----------------------------------------------
+# Method 2 :
+# Rather than tracking a Dictionary of positions we can directly check by x,y
+def robot_instruction(moves):
+    x = y = 0
+    for move in moves:
+        if move == "U":
+            y += 1
+        elif move == "D":
+            y -= 1
+        elif move == "R":
+            x += 1
+        elif move == "L":
+            x -= 1
+    return x == 0 and y == 0
+print(robot_instruction("UD"))
+print(robot_instruction("UDR"))
+print(robot_instruction("UDRL"))
+print(robot_instruction("RULD"))
