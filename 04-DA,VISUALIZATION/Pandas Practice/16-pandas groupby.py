@@ -11,14 +11,18 @@ import pandas as pd
 # Quick Syntax Cheat Sheet:
 # - Single col, single agg : df.groupby("col")["value"].sum()
 # - Multiple cols          : df.groupby(["col1", "col2"])["value"].sum()
-# - Multiple aggs          : df.groupby("col")["value"].agg(["sum", "mean", "max"])
+# - Multiple aggs (list)   : df.groupby("col")["value"].agg(["sum", "mean", "max"])
+# - Different aggs (dict)  : df.groupby("col").agg({"col1": "mean", "col2": "max"})
+# - Named aggregations     : df.groupby("col").agg(New_Name=("col1", "mean"))
 # - Flat DataFrame output  : df.groupby("col", as_index=False)["value"].sum()
+# - Frequency count        : df["col"].value_counts()
 #
 # Counting Methods Comparison:
-# - count()   : Counts non-null values (includes duplicates, ignores NaN).
-# - size()    : Counts total rows per group (includes duplicates AND NaN).
-# - nunique() : Counts unique values (ignores duplicates & NaN by default).
-#               Note: Use `nunique(dropna=False)` to count NaN as a unique value.
+# - count()        : Counts non-null values (includes duplicates, ignores NaN).
+# - size()         : Counts total rows per group (includes duplicates AND NaN).
+# - nunique()      : Counts unique values (ignores duplicates & NaN by default).
+#                    Note: Use `nunique(dropna=False)` to count NaN as unique.
+# - value_counts() : Counts occurrences of each unique value (excludes NaN by default).
 #
 # Common Aggregation Functions:
 # | Function   | Purpose                   | Function   | Purpose                   |
@@ -197,3 +201,75 @@ print(result.iloc[0])                                   # First entry -> (Female
 print(result.iloc[3])                                   # Fourth entry -> (Male, IT): 60000.0
 print(result.iloc[0:2])                                 # First two entries (positions 0 and 1)
 print(result.iloc[[0, 2]])                              # Specific positions 0 and 2 (Female/Finance, Male/Finance)
+
+print("-------------------------8------------------------")
+# --------------------------------------------------
+# 8. COLUMN-SPECIFIC & NAMED AGGREGATIONS (.agg())
+# Use a dictionary or keyword arguments inside `.agg()` when different columns
+# need different aggregations — or when you want clean, flat column names
+# instead of MultiIndex column headers.
+
+data = {
+    'Student':    ['Amit', 'Rahul', 'Priya', 'Sneha', 'Karan', 'Neha'],
+    'Branch':     ['CSE',  'ECE',   'CSE',   'ECE',   'MECH',  'CSE'],
+    'Marks':      [85,     75,      90,      80,      70,      95],
+    'Attendance': [90,     80,      95,      85,      75,      98]
+}
+df = pd.DataFrame(data)
+
+# Ques : Calculate average Marks and average Attendance for each Branch?
+print(df.groupby("Branch")[["Marks", "Attendance"]].mean().round(2))
+                                                        # [["Marks", "Attendance"]] selects both columns;
+                                                        # .mean() averages each | CSE Att: 94.33, ECE: 82.50
+
+print(df.groupby("Branch").agg({
+    "Marks": "mean", 
+    "Attendance": "mean"
+}).round(2))
+                                                        # Same output via .agg() dict syntax (best when
+                                                        # applying different functions per column)
+
+# Ques : Calculate average Marks and MAX Attendance for each Branch?
+print(df.groupby("Branch")[["Marks", "Attendance"]].agg(["mean", "max"]).round(2).reset_index())
+                                                        # ❌ Problem: computes BOTH mean & max for BOTH cols,
+                                                        # and creates MultiIndex column headers (Marks, mean)
+
+print(df.groupby("Branch").agg({"Marks": "mean", "Attendance": "max"}))
+                                                        # ✅ Fix: dict maps each column to its own function
+                                                        # CSE: 90.0 / 98 | ECE: 77.5 / 85 | MECH: 70.0 / 75
+
+# Ques : For every Branch, find avg & max Marks, and min & max Attendance?
+print(df.groupby("Branch").agg({
+    "Marks": ["mean", "max"],
+    "Attendance": ["max", "min"]
+}))                                                     # Dict of lists applies unique stats per column
+                                                        # (still outputs 2-level column headers)
+
+# Ques : Create clean, custom column names with Named Aggregation (NO MultiIndex cols)?
+result = df.groupby("Branch").agg(
+    Average_Marks=("Marks", "mean"),                    # Syntax: new_col=("source_col", "agg_func")
+    Highest_Marks=("Marks", "max"),                     # Gives single-level, readable column headers
+    Avg_Attendance=("Attendance", "mean"),              # CSE: 94.33 | ECE: 82.50 | MECH: 75.00
+    Total_Students=("Student", "count")                 # CSE: 3 | ECE: 2 | MECH: 1
+).round(2)
+print(result)                                           # Flat columns ready for reporting/export
+
+print("-------------------------9------------------------")
+# --------------------------------------------------
+# 9. FREQUENCY COUNTING WITHOUT GROUPBY (.value_counts())
+# Quick reminder:
+#   - count()        -> Counts non-null values (single number per col/group).
+#   - value_counts() -> Counts occurrences of EACH unique value, sorted descending.
+
+# Ques : Count how many students belong to each Branch (default: excludes NaN)?
+print(df["Branch"].value_counts())                      # CSE: 3 | ECE: 2 | MECH: 1
+
+# Ques : Include missing values (NaN) in the frequency count?
+print(df["Branch"].value_counts(dropna=False))          # Adds NaN count if any missing rows exist
+
+# Ques : Get percentages (as proportions from 0 to 1)?
+print(df["Branch"].value_counts(normalize=True))        # CSE: 0.50 | ECE: 0.333... | MECH: 0.166...
+                                                        # Multiply by 100 for exact percentage values
+
+# Ques : Count unique combinations across multiple columns?
+print(df[["Branch", "Student"]].value_counts())         # Returns MultiIndex Series of (Branch, Student) counts

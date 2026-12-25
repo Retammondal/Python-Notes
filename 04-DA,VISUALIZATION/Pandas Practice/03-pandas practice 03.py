@@ -149,3 +149,53 @@ print(df["Performance"].mode())                     # No repetiation is there so
 
 print("----------------------4-----------------------")
 # --------------------------------------------------------------------------------------------
+import pandas as pd
+
+data = {
+    'Student_ID': [101, 102, 103, 104, 105, 106,
+                   107, 108, 109, 110, 111, 112],
+    'Student': ['Amit', 'Rahul', 'Priya', 'Sneha',
+                'Karan', 'Neha', 'Rohan', 'Pooja',
+                'Arjun', 'Meera', 'Vikas', 'Anjali'],
+    'Branch': ['CSE', 'ECE', 'CSE', 'ECE',
+               'MECH', 'CSE', 'MECH', 'ECE',
+               'CSE', 'MECH', 'ECE', 'CSE'],
+    'Gender': ['Male', 'Male', 'Female', 'Female',
+               'Male', 'Female', 'Male', 'Female',
+               'Male', 'Female', 'Male', 'Female'],
+    'Marks': [85, 75, 92, 80, 68, 95,
+              72, 88, 78, 82, 70, 90],
+    'Attendance': [90, 80, 98, 85, 70, 95,
+                   75, 92, 82, 88, 78, 96],
+    'Study_Hours': [4, 3, 6, 4, 2, 7,
+                    3, 5, 4, 5, 2, 6]
+}
+
+df = pd.DataFrame(data)
+# --------------------------------------------------------------------------------------------
+
+# Ques : What is the average marks of each branch?
+print(df.groupby("Branch").agg(
+    Avg_Mark = ("Marks", "mean")
+).reset_index())
+
+
+# Ques : How many students are there in each branch?
+print(df.groupby("Branch").agg(
+    Stud_count = ("Student", 'count'),
+    Unique_Name = ("Student", 'nunique')
+))
+
+# Ques : Which branch studies for the most average hours?
+branch_most_study = df.groupby("Branch")["Study_Hours"].mean().sort_values(ascending=False).round(2)
+                                                                # Groupby then sorting
+print(branch_most_study)
+print("Branch with most Study Hours :", branch_most_study.index[0])
+
+# Method 2 :
+result = df.groupby("Branch")["Study_Hours"].mean().reset_index()
+print(result[result["Study_Hours"] == result["Study_Hours"].max()])
+
+# Ques : Average Marks by Branch and Gender ?
+print(df.groupby(["Branch", "Gender"])["Marks"].mean().round(2))
+
