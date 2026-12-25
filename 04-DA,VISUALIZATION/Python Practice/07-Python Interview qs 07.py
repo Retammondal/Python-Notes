@@ -337,3 +337,60 @@ def max_units(boxTypes, truckSize):
             break
     return (max_boxes, max_units)
 print(max_units([[1, 3], [2, 2], [3, 1]], 4))
+
+print("----------------------7-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: You are given two arrays:
+# - startTime: Time when each student starts homework.
+# - endTime: Time when each student finishes homework.
+# Given a query time, count how many students are doing homework at that time.
+#
+# Input:
+# startTime = [1, 2, 3]
+# endTime = [3, 2, 7]
+# queryTime = 4
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+def active_students(start,end,query):
+    count = 0
+    for i in range(len(start)):
+        if query <= end[i] and query >= start[i]:
+            count += 1
+    return count
+print(active_students([1, 2, 3], [3, 2, 7], 4))
+
+print("----------------------8-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: You are given a list of items. Every item contains three attributes:
+# 1. Type
+# 2. Color
+# 3. Name
+# Given a rule key and a rule value, count how many items match the rule.
+#
+# Input:
+items = [
+    ["phone", "blue", "pixel"],
+    ["computer", "silver", "lenovo"],
+    ["phone", "gold", "iphone"]
+]
+
+ruleKey = "color"
+ruleValue = "silver"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+def operation_sindoor(items,ruleKey,ruleValue):
+    index = {
+        'type' : 0,
+        'color' : 1,
+        'name' : 2
+    }
+    count = 0
+    position = index[ruleKey]
+    for item in items:
+        if item[position] == ruleValue:
+            count += 1
+    return count
+print(operation_sindoor(items,"color", "silver"))
+print(operation_sindoor(items,"type", "phone"))

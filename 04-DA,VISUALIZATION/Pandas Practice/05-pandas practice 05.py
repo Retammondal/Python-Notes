@@ -1,0 +1,78 @@
+import pandas as pd
+
+data = {
+    'Employee': ['Amit', 'Rahul', 'Priya', 'Sneha', 'Karan',
+                 'Neha', 'Rohan', 'Pooja', 'Arjun', 'Meera'],
+    'Department': ['IT', 'HR', 'IT', 'HR', 'Finance',
+                   'IT', 'Finance', 'HR', 'Finance', 'IT'],
+    'Gender': ['Male', 'Male', 'Female', 'Female', 'Male',
+               'Female', 'Male', 'Female', 'Male', 'Female'],
+    'Salary': [50000, 40000, 70000, 60000, 45000,
+               75000, 55000, 50000, 65000, 80000],
+    'Experience': [3, 2, 6, 5, 2, 7, 4, 3, 6, 8],
+    'Performance': [85, 70, 95, 90, 75, 98, 80, 88, 92, 96]
+}
+
+df = pd.DataFrame(data)
+# ====================================================================================
+# Ques : Find the average salary,total salary, no. of employees, max,min salary in each Department?
+result = df.groupby("Department").agg(
+    Total_Salary = ("Salary", 'sum'),
+    Avg_Salary = ("Salary", 'mean'),
+    Max_Salary = ("Salary", 'max'),
+    Min_Salary = ("Salary", 'min'),
+    Employee_No = ("Employee", 'count')
+)
+print(result)
+
+# Ques : Which dept performed the best?
+# I think department where avg performance will be high
+result = df.groupby("Department")["Performance"].mean().reset_index()
+max_performance = result[result["Performance"] == result["Performance"].max()]
+print(max_performance)
+print("Top Performance :",max_performance["Department"].iloc[0])
+
+# Ques : Which dept has better Work Experience?
+result = (df.groupby("Department")["Experience"]
+        .mean()
+        .reset_index()
+        .round()
+        .sort_values("Experience", ascending=False))
+print(result)
+
+# Ques : Count the number of male and female employees?
+result = df.groupby("Gender")["Employee"].count()
+print(result)
+
+# Ques : In this company, which gender has more Earning potential?
+# Who have more average performance..
+result = df.groupby("Gender")["Performance"].mean().reset_index()
+print(result)
+
+# * Ques : Which dept gives the highest earning potential to which gender?
+result = df.groupby(["Department", "Gender"])["Performance"].mean().reset_index()
+print(result)
+index = result.groupby("Department")["Performance"].idxmax()
+print(index)
+result = result.loc[index]
+print(result)
+
+#---------------------------------------------------------------------------
+# * CONCEPT: df.loc[rows, columns]
+
+# * df.loc[list_or_series_of_row_labels, ["Col1", "Col2"]]
+
+# * rows    -> Single index label, list/Series of labels, or boolean condition
+# * columns -> Single column name or list of column names
+
+# * ":" means select all rows or columns
+#---------------------------------------------------------------------------
+
+# Ques : Find the average salary and avg performance for each dept and gender combination?
+result = df.groupby(["Department", "Gender"]).agg({
+    "Salary" : ["mean"],
+    "Performance" : ["mean"]
+})
+print(result)
+result = df.groupby(["Department", "Gender"])[["Salary", "Performance"]].mean()
+print(result)
