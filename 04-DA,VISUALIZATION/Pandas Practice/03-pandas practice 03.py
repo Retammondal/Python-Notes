@@ -199,3 +199,72 @@ print(result[result["Study_Hours"] == result["Study_Hours"].max()])
 # Ques : Average Marks by Branch and Gender ?
 print(df.groupby(["Branch", "Gender"])["Marks"].mean().round(2))
 
+print("----------------------5-----------------------")
+# --------------------------------------------------------------------------------------------
+import pandas as pd
+
+data = {
+    'Order_ID': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    'City': ['Mumbai', 'Pune', 'Mumbai', 'Delhi', 'Pune', 'Delhi', 'Mumbai', 'Pune', 'Delhi', 'Mumbai'],
+    'Category': ['Electronics', 'Clothing', 'Clothing', 'Electronics', 'Electronics', 'Clothing', 'Electronics', 'Clothing', 'Electronics', 'Clothing'],
+    'Sales': [5000, 2000, 1500, 7000, 6000, 2500, 8000, 3000, 4500, 3500],
+    'Quantity': [2, 3, 1, 2, 3, 2, 4, 2, 1, 3]
+}
+
+df = pd.DataFrame(data)
+# --------------------------------------------------------------------------------------------
+
+# Ques : Find total Sales by City?
+result = df.groupby("City")["Sales"].sum()
+print(result)
+
+# Ques : Find Average Order value by City?
+result = df.groupby("City")["Sales"].mean().round(2)
+print(result)
+
+# Ques : Find Total Sales by Product Category?
+result = df.groupby("Category")["Sales"].sum()
+print(result)
+
+# Ques : Find Total Quantity sold by category?
+result = df.groupby("Category")["Quantity"].sum()
+print(result)
+
+# Ques : Find Sales by City and Category?
+result = df.groupby(["City", "Category"])["Sales"].sum()
+print(result)
+
+print("----------------------6-----------------------")
+# --------------------------------------------------------------------------------------------
+data = {
+    'Restaurant': ['A', 'B', 'C', 'D', 'E', 'F'],
+    'City': ['Pune', 'Mumbai', 'Pune',
+             'Mumbai', 'Delhi', 'Delhi'],
+    'Rating': [4.2, 4.5, 4.0, 3.8, 4.7, 4.1]
+}
+
+df = pd.DataFrame(data)
+# --------------------------------------------------------------------------------------------
+# Ques : Which city will u prefer to visit for a dinner with gf?
+result = df.groupby("City")["Rating"].mean()                # * WHY Mean()?
+                                                            # b/c average is most preferred than max in this case
+print(result)
+print(f"I will prefer {result.index[0]} city")
+
+print("----------------------7-----------------------")
+# --------------------------------------------------------------------------------------------
+import pandas as pd
+
+data = {
+    'Patient_ID': [1, 2, 3, 4, 5, 6, 7],
+    'Department': ['Cardiology', 'Neurology', 'Cardiology', 'Orthopedic', 'Neurology', 'Cardiology', 'Orthopedic'],
+    'Bill': [5000, 7000, 4000, 3000, 6000, 8000, 3500]
+}
+
+df = pd.DataFrame(data)
+# --------------------------------------------------------------------------------------------
+
+# Ques : How many patients are there in each department?
+result = df.groupby("Department")["Patient_ID"].nunique()
+print(result)
+
