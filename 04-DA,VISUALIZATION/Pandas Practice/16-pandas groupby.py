@@ -14,6 +14,8 @@ import pandas as pd
 # - Multiple aggs (list)   : df.groupby("col")["value"].agg(["sum", "mean", "max"])
 # - Different aggs (dict)  : df.groupby("col").agg({"col1": "mean", "col2": "max"})
 # - Named aggregations     : df.groupby("col").agg(New_Name=("col1", "mean"))
+# - Custom function agg    : df.groupby("col")["value"].agg(custom_func)
+# - Row-aligned group stat : df.groupby("col")["value"].transform("mean")
 # - Flat DataFrame output  : df.groupby("col", as_index=False)["value"].sum()
 # - Frequency count        : df["col"].value_counts()
 #
@@ -222,10 +224,7 @@ print(df.groupby("Branch")[["Marks", "Attendance"]].mean().round(2))
                                                         # [["Marks", "Attendance"]] selects both columns;
                                                         # .mean() averages each | CSE Att: 94.33, ECE: 82.50
 
-print(df.groupby("Branch").agg({
-    "Marks": "mean", 
-    "Attendance": "mean"
-}).round(2))
+print(df.groupby("Branch").agg({"Marks": "mean", "Attendance": "mean"}).round(2))
                                                         # Same output via .agg() dict syntax (best when
                                                         # applying different functions per column)
 
@@ -273,3 +272,92 @@ print(df["Branch"].value_counts(normalize=True))        # CSE: 0.50 | ECE: 0.333
 
 # Ques : Count unique combinations across multiple columns?
 print(df[["Branch", "Student"]].value_counts())         # Returns MultiIndex Series of (Branch, Student) counts
+
+print("-------------------------10------------------------")
+# --------------------------------------------------
+# 10. FILTERING GROUPS & CUSTOM AGGREGATION (.agg(func))
+# Re-loading the Employee dataset so this section runs cleanly after Section 9.
+
+emp_data_multi = {
+    'Employee':   ['Amit', 'Rahul', 'Priya', 'Sneha',
+                   'Karan', 'Neha', 'Rohan', 'Pooja'],
+    'Department': ['IT', 'IT', 'HR', 'HR',
+                   'IT', 'HR', 'Finance', 'Finance'],
+    'Gender':     ['Male', 'Male', 'Female', 'Female',
+                   'Male', 'Female', 'Male', 'Female'],
+    'Salary':     [50000, 60000, 45000, 55000,
+                   70000, 65000, 40000, 50000]
+}
+df = pd.DataFrame(emp_data_multi)
+
+# Ques : Identify departments where average salary >= 55000?
+result = df.groupby("Department")["Salary"].mean()      # Finance: 45000.0 | HR: 55000.0 | IT: 60000.0
+final = result[result >= 55000].reset_index()           # Filters grouped Series via boolean mask,
+print(final)                                            # then resets index -> keeps HR & IT only
+
+# Ques : Calculate difference between highest and lowest salary in each department?
+
+# Method 1: Named aggregation + column subtraction + drop helper columns
+result = df.groupby("Department").agg(
+    max_salary=("Salary", "max"),                       # Temporary max salary column per department
+    min_salary=("Salary", "min")                        # Temporary min salary column per department
+).reset_index()
+result["Diff"] = result["max_salary"] - result["min_salary"]
+                                                        # Finance: 10000 | HR: 20000 | IT: 20000
+result = result.drop(columns=["max_salary", "min_salary"])
+                                                        # Drops helper columns to keep only Dept & Diff
+print(result)
+
+# --- Custom Aggregation Theory ---
+# - `.agg()` accepts a user-defined Python function.
+# - Pandas passes each group's selected Series into that function one by one.
+# - The function calculates and returns ONE summary value per group.
+#
+# Syntax    : df.groupby("column")["value_column"].agg(custom_function)
+# IMPORTANT : Pass the function name WITHOUT parentheses `()`.
+#             Pandas automatically calls the function for each group.
+
+# Method 2 (Mentos Method): Custom function passed to .agg()
+def salary_difference(values):                          # `values` is each department's Salary Series
+    return values.max() - values.min()                  # Returns max - min scalar for that group
+
+result = df.groupby("Department")["Salary"].agg(salary_difference)
+                                                        # Finance: 10000 | HR: 20000 | IT: 20000
+print(result)                                           # Clean one-liner without helper columns!
+
+# Ques : Calculate the % difference between max and min salary in each department?
+# (Relative to minimum salary; guard against division by zero if min can be 0.)
+def perc_diff(values):
+    return (values.max() - values.min()) * 100 / values.min()
+                                                        # Computes ((max - min) / min) * 100 per group
+
+result = df.groupby("Department")["Salary"].agg(perc_diff)
+                                                        # Finance: 25.0 | HR: 44.444... | IT: 40.0
+print(result)
+
+print("-------------------------11------------------------")
+# --------------------------------------------------
+# 11. PRESERVING ORIGINAL ROWS WITH .transform()
+# Problem: What if we want to place each department's average salary right
+#          beside EVERY employee's original salary?
+#
+# Solution: `.transform()`
+# - Performs a calculation on each group just like `.agg()`.
+# - Unlike `.agg()` (which collapses rows to 1 per group), `.transform()`
+#   returns a result aligned with EVERY original row (same length as `df`).
+#
+# | Feature      | .agg()                          | .transform()                       |
+# |--------------|---------------------------------|------------------------------------|
+# | Output Rows  | Reduced (1 row per group)       | Same length as original DataFrame  |
+# | Returns      | Summary table per group         | Series/DF aligned to original index|
+# | Best Use     | Reports & group-level summaries | Comparing each row to its group    |
+
+# Ques : Add each employee's department average salary as a new column?
+df["Dept_avg"] = df.groupby("Department")["Salary"].transform("mean")
+                                                        # Broadcasts Finance: 45000.0 | HR: 55000.0
+                                                        # IT: 60000.0 back onto every matching row
+print(df)
+
+# Bonus: Now you can directly compare each employee against their department avg
+df["Diff_From_Avg"] = df["Salary"] - df["Dept_avg"]     # Positive = above avg | Negative = below avg
+print(df[["Employee", "Department", "Salary", "Dept_avg", "Diff_From_Avg"]])

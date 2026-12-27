@@ -76,3 +76,37 @@ result = df.groupby(["Department", "Gender"]).agg({
 print(result)
 result = df.groupby(["Department", "Gender"])[["Salary", "Performance"]].mean()
 print(result)
+
+# Ques : Identify departments where average salary >= 55000?
+result = df.groupby("Department")["Salary"].mean()
+final = result[result >= 55000].reset_index()
+print(final)
+
+# Ques : Calculate difference b/w highest and lowest salary in each department?
+result = df.groupby("Department").agg(
+    max_salary=("Salary", "max"),
+    min_salary=("Salary", "min")
+).reset_index()
+result["Diff"] = result["max_salary"] - result["min_salary"]
+result = result.drop(columns=["max_salary", "min_salary"])
+print(result)
+
+# Mentos Method :
+def salary_difference(values):
+    return values.max() - values.min()
+result = df.groupby("Department")["Salary"].agg(salary_difference)
+print(result)
+
+
+# Ques : Calculater the % difference b/w the max and mi marks in each branch?
+def perc_diff(values):
+    return (values.max() - values.min()) * 100 / values.min()
+result = df.groupby("Department")["Salary"].agg(perc_diff)
+print(result)
+
+# But what if we want to add the deparment average salary beside every employee's original salary
+# transform() performs a calculation on each group but returns a result for every original row.
+
+# Unlike .agg(), it does not reduce the number of rows.
+df["Dept_avg"] = df.groupby("Department")["Salary"].transform("mean")
+print(df)

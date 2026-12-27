@@ -342,7 +342,7 @@ print(max_difference_altitude([-5, 1, 5, 0, -7]))
 
 print("----------------------9-----------------------")
 # --------------------------------------------------------------------------------------------
-# !
+# * VVI
 # Problem: Given an array of positive integers,
 # find the maximum sum of two numbers having the same digit sum.
 # Return -1 if no such pair exists.
@@ -350,6 +350,9 @@ print("----------------------9-----------------------")
 # nums = [18, 43, 36, 13, 7]
 # Output:
 # --------------------------------------------------------------------------------------------
+# Method 1 :
+# Dictionary of frequency same digit sum numbers...
+# Check maximum sum among them.
 from collections import defaultdict
 from itertools import combinations
 def operation(nums):
@@ -359,7 +362,8 @@ def operation(nums):
         for i in num:
             total += int(i)
         return total
-    digit_sum_freq = defaultdict(list)
+    digit_sum_freq = defaultdict(list)              # {9: [18, 36], 7: [43, 7], 4: [13]}
+    
     for num in nums:
         digit_total = digit_sum(num)
         digit_sum_freq[digit_total].append(num)
@@ -374,6 +378,9 @@ def operation(nums):
     
 print(operation([18, 43, 36, 13, 7]))
 
+# ------------------------------------------------------------
+# Method 2 :
+# Without storing in freq we can directly check by combinations if digit sum same
 def operation(nums):
     def digit_sum(num1):
         num = str(num1)
@@ -384,6 +391,31 @@ def operation(nums):
     max_value = max(a+b for a,b in combinations(nums,2) if digit_sum(a) == digit_sum(b))
     return max_value
     
+print(operation([18, 43, 36, 13, 7]))
+
+# ------------------------------------------------------------
+# * Method 3 :
+# * HINT
+# What if you store only the largest number encountered for each digit sum?
+# nstead of storing all numbers with the same digit sum, store only the largest number for each digit sum.
+def operation(nums):
+    def digit_sum(num):
+        total = 0
+        while num:
+            total += num % 10           # Add last digit of num
+            num //= 10                  # Store the rest numbers in num
+        return total
+    max_digit_sum = {}
+    max_sum = -1
+    for num in nums:
+        d = digit_sum(num)
+        if d in max_digit_sum:
+            max_sum = max(max_sum, max_digit_sum[d]+num)
+            max_digit_sum[d] = max(max_digit_sum[d],num)
+        else:
+            max_digit_sum[d] = num
+    return max_sum
+
 print(operation([18, 43, 36, 13, 7]))
 
 print("----------------------10-----------------------")
