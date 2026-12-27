@@ -82,6 +82,7 @@ result = df.groupby("Department")["Salary"].mean()
 final = result[result >= 55000].reset_index()
 print(final)
 
+# -----------------------------------------------------------------------
 # Ques : Calculate difference b/w highest and lowest salary in each department?
 result = df.groupby("Department").agg(
     max_salary=("Salary", "max"),
@@ -98,6 +99,7 @@ result = df.groupby("Department")["Salary"].agg(salary_difference)
 print(result)
 
 
+# -----------------------------------------------------------------------
 # Ques : Calculater the % difference b/w the max and mi marks in each branch?
 def perc_diff(values):
     return (values.max() - values.min()) * 100 / values.min()
@@ -107,6 +109,79 @@ print(result)
 # But what if we want to add the deparment average salary beside every employee's original salary
 # transform() performs a calculation on each group but returns a result for every original row.
 
-# Unlike .agg(), it does not reduce the number of rows.
 df["Dept_avg"] = df.groupby("Department")["Salary"].transform("mean")
 print(df)
+
+# -----------------------------------------------------------------------
+# Ques : Find the Highest Performance score in each department?
+result = df.groupby("Department")["Performance"].max()
+print(result)
+
+# -----------------------------------------------------------------------
+# * Ques : Identify the empmloyee who achievved the highest performance in each department?
+result = df.loc[df.groupby("Department")["Performance"].idxmax()]
+print(result)
+
+# Ques : Create a report with average salary, max, min salary and employee count for each dept?
+result = df.groupby("Department").agg(
+    avg_salary=("Salary", "mean"),
+    max_salary=("Salary", "max"),
+    min_salary=("Salary", "min"),
+    emp_count=("Employee", "count"),
+).reset_index()
+print(result)
+
+# -----------------------------------------------------------------------
+# * Ques : How much away is the emmployee's salary from it's department high paid employee?
+def check(values):
+    return values.max() - values
+df["diff"] = df.groupby("Department")["Salary"].transform(check)
+# groupby("Department") groups employees by department.
+# ["Salary"] selects their salaries.
+# values.max() finds the highest salary in each department.
+# values.max() - values calculates each employee's salary difference.
+print(df)
+
+# -----------------------------------------------------------------------
+# Ques : Add the Number of employees in each dept beside every employee?
+df["Emp_count_dept"] = df.groupby("Department")["Employee"].transform("nunique")
+print(df[["Employee", "Department", "Emp_count_dept"]])
+
+# * Ques : Filter departments with at least 3 employees?
+result = df[df["Emp_count_dept"] > 3]
+print(result)
+
+# Mentos Method : Group + Filter
+result = df.groupby("Department").filter(lambda group: len(group)>3)
+print(result)
+
+# Ques : Filter departments where average salary is above 55000?
+result = df.groupby("Department").filter(lambda group: group["Salary"].mean() > 55000)
+print(result)
+
+# -----------------------------------------------------------------------
+# * Ques : FInd the highest paid employee in each department?
+result = df.loc[df.groupby("Department")["Salary"].idxmax(), ["Employee", "Department", "Gender", "Salary"]]
+print(result)
+
+# * Method 2 :
+# We are somehow creating it's dept max inside and comparing with that...
+result = df[
+    df["Salary"] == df.groupby("Department")["Salary"].transform("max")
+]
+print(result[["Employee", "Department", "Gender", "Salary"]])
+
+# -----------------------------------------------------------------------
+# * Ques : Find the lowest paid employee in each dept?
+# * Learnt .apply() 
+def lowest_paid(group):
+    return group.loc[group["Salary"].idxmin()]
+result = df.groupby("Department").apply(lowest_paid)
+
+# -----------------------------------------------------------------------
+# * Ques : Write Department Score = Avg salary + Avg performance / 2
+def operation(group):
+    return (group["Salary"].mean() + group["Performance"].mean())/2
+result = df.groupby("Department").apply(operation)
+print(result)
+

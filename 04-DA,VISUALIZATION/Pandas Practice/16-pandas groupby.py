@@ -16,6 +16,9 @@ import pandas as pd
 # - Named aggregations     : df.groupby("col").agg(New_Name=("col1", "mean"))
 # - Custom function agg    : df.groupby("col")["value"].agg(custom_func)
 # - Row-aligned group stat : df.groupby("col")["value"].transform("mean")
+# - Filter entire groups   : df.groupby("col").filter(lambda g: len(g) > 2)
+# - Group max/min row      : df.loc[df.groupby("col")["value"].idxmax()]
+# - Custom group logic     : df.groupby("col").apply(func)
 # - Flat DataFrame output  : df.groupby("col", as_index=False)["value"].sum()
 # - Frequency count        : df["col"].value_counts()
 #
@@ -361,3 +364,101 @@ print(df)
 # Bonus: Now you can directly compare each employee against their department avg
 df["Diff_From_Avg"] = df["Salary"] - df["Dept_avg"]     # Positive = above avg | Negative = below avg
 print(df[["Employee", "Department", "Salary", "Dept_avg", "Diff_From_Avg"]])
+
+print("-------------------------12------------------------")
+# --------------------------------------------------
+# 12. FILTERING ENTIRE GROUPS (groupby() + filter())
+# - `filter()` keeps or removes ENTIRE groups based on a condition.
+# - The condition must return a single boolean (True/False) per GROUP:
+#     * True  -> ALL rows of that group are kept.
+#     * False -> ALL rows of that group are removed.
+# - Unlike Section 10's summary mask (which keeps 1 summary row per dept),
+#   `.filter()` returns the original individual employee rows.
+#
+# Syntax: df.groupby("Column").filter(lambda group: condition)
+
+df = pd.DataFrame(emp_data_multi)                       # Clean 8-row Employee DataFrame
+
+# Ques : Keep only departments having more than 2 employees?
+result = df.groupby("Department").filter(lambda group: len(group) > 2)
+print(result)                                           # Keeps IT (3 rows) & HR (3 rows);
+                                                        # removes Finance (2 rows)
+
+# Ques : Keep departments whose average salary is greater than 50000?
+result = df.groupby("Department").filter(
+    lambda group: group["Salary"].mean() > 50000        # Checks group mean (Finance: 45000 -> False;
+)                                                       # HR: 55000 -> True; IT: 60000 -> True)
+print(result)                                           # Returns all 6 rows from HR and IT
+
+print("-------------------------13------------------------")
+# --------------------------------------------------
+# 13. MAX/MIN ROW LABELS (idxmax() & idxmin())
+# - max() / min()       -> Returns the extreme VALUE itself.
+# - idxmax() / idxmin() -> Returns the INDEX LABEL of the FIRST max/min value.
+# - df.loc[idx]         -> Retrieves the full row using that index label.
+# - Tie note: If multiple rows share the max/min, returns the FIRST occurrence.
+#
+# Syntax: df["Column"].idxmax()  |  df["Column"].idxmin()
+
+df_sal = pd.DataFrame({
+    "Name":   ["Amit", "Rahul", "Priya", "Sneha", "Karan", "Neha", "Rohan", "Pooja"],
+    "Salary": [30000, 50000, 45000, 60000, 35000, 55000, 40000, 65000]
+})
+print(df_sal)                                           # Displays 8-row salary table (index 0-7)
+
+# Ques : Find the index and full row of the highest-paid employee?
+idx_max = df_sal["Salary"].idxmax()                     # Output: 7 (index label, NOT 65000)
+print("Max index:", idx_max)                            # Max index: 7
+print(df_sal.loc[df_sal["Salary"].idxmax()])            # Output: Name=Pooja, Salary=65000
+
+# Ques : Find the minimum salary, its index, and the full row?
+print("Min value:", df_sal["Salary"].min())             # Output: 30000 (value only)
+print("Min index:", df_sal["Salary"].idxmin())          # Output: 0 (index label)
+print(df_sal.loc[df_sal["Salary"].idxmin()])            # Output: Name=Amit, Salary=30000
+
+# --- Combining idxmax() / idxmin() with groupby() ---
+# Ques : Get the lowest-paid employee from each department?
+lowest_per_dept = df.loc[
+    df.groupby("Department")["Salary"].idxmin()         # Returns indices [6, 2, 0] -> Finance, HR, IT
+]                                                       # 6: Rohan (40000) | 2: Priya (45000) | 0: Amit (50000)
+print(lowest_per_dept)
+
+# Ques : Get the highest-paid employee from each department?
+highest_per_dept = df.loc[
+    df.groupby("Department")["Salary"].idxmax()         # Returns indices [7, 5, 4] -> Finance, HR, IT
+]                                                       # 7: Pooja (50000) | 5: Neha (65000) | 4: Karan (70000)
+print(highest_per_dept)
+
+print("-------------------------14------------------------")
+# --------------------------------------------------
+# 14. .apply() RECAP & GROUPBY COMPARISON
+# `.apply()` applies a custom function to each value, column, row, or group.
+#
+# Syntax Cheat Sheet:
+# - df["Column"].apply(func)       -> Each value in a Series
+# - df.apply(func, axis=0)         -> Each column in a DataFrame
+# - df.apply(func, axis=1)         -> Each row in a DataFrame
+# - df.groupby("Column").apply(fn) -> Each sub-DataFrame group
+#
+# Note on pandas versions:
+# - Pandas 2.2+ added `include_groups=False` (to skip deprecation warnings on
+#   grouping columns); Pandas 3.0 excludes grouping columns from `fn` by default.
+
+# Ques : Get the top-paid employee per department using groupby().apply()?
+def top_earner(group):
+    return group.sort_values("Salary", ascending=False).head(1)
+                                                        # Returns 1-row DataFrame per department
+
+print(df.groupby("Department").apply(top_earner))       # MultiIndex: (Department, original_index)
+
+# Ques : Calculate salary spread per department via SeriesGroupBy.apply()?
+print(df.groupby("Department")["Salary"].apply(lambda s: s.max() - s.min()))
+                                                        # Finance: 10000 | HR: 20000 | IT: 20000
+
+# --- Choosing the Right GroupBy Method ---
+# | Method       | Output Shape               | Best Use Case                        |
+# |--------------|----------------------------|--------------------------------------|
+# | .agg()       | 1 row per group            | Summaries (sum, mean, custom stats)  |
+# | .transform() | Same rows as original `df` | Broadcast group stat back onto rows  |
+# | .filter()    | Subset of original rows    | Keep/drop entire groups by condition |
+# | .apply()     | Flexible (scalar/Series/DF)| Complex multi-row/column group logic |
