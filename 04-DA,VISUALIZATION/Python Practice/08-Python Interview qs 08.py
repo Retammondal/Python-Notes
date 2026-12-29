@@ -426,3 +426,154 @@ def newFlowers(bed,n):
     return False
 print(newFlowers([1, 0, 0, 0, 1], 1))
 
+print("----------------------17-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given a string s and a list of dictionary words,
+# find the longest word that can be formed by deleting some characters
+# from s without changing the order of the remaining characters.
+#
+# If multiple words have the same maximum length, return the lexicographically smallest one.
+# If no word matches, return an empty string.
+#
+# Input:
+# s = "abpcplea"
+#
+# dictionary = ["ale", "apple", "monkey", "plea"]
+#
+# Output: ['apple', 'plea', 'ale'] --> apple
+# --------------------------------------------------------------------------------------------
+def operation_sindoor(s,words):
+    def check(s,word):
+        i = 0
+        j = 0
+        while i < len(s) and j < len(word):
+            if s[i] == word[j]:
+                j += 1
+            i += 1
+        return j == len(word)
+    max_word = ""
+    max_len = 0
+    for word in words:
+        if check(s,word):
+            if len(word) > max_len:
+                max_len = len(word)
+                max_word = word
+            elif len(word) == max_len:
+                max_word = min(max_word, word)              # * CHecking lexicographically small one
+    return (max_word,max_len)
+print(operation_sindoor("abpcplea",["ale", "apple", "monkey", "plea"]))
+
+print("----------------------18-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem: Given a binary string, return the number of non-empty substrings that contain only 1.
+# Since the answer can be large, return it modulo: 10^9 + 7
+#
+# Input:
+# s = "0110111"
+#
+# Output: 9
+# --------------------------------------------------------------------------------------------
+# No. of all substring with only 1
+# If a continuous substring (111) --> can form n(n+1)/2 combinations
+#          * Rather than this I am using while loop inside every 1 untill 1 is there...
+# First have to find continuous 1 containging length
+def non_empty_substring(s):
+    counts = 0
+    for j,ch in enumerate(s):
+        count = 0
+        i = j
+        while i < len(s) and s[i] == "1":
+            count += 1
+            i += 1
+        if count > 0:
+            counts += (count % (10**9 + 7))
+    return counts 
+print(non_empty_substring("0110111"))
+# Good application but too complex
+
+# --------------------------------------------------------------
+# Method 2 :
+def non_empty_substring(s):
+    counts = 0
+    streak = 0
+    Mod = 10**9 + 7
+    for ch in s:
+        if ch == "1":
+            count += 1
+        else:
+            count = 0
+        counts += (count % (10**9 + 7))
+    return counts
+print(non_empty_substring("0110111"))  
+
+print("----------------------19-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Learnt .zfill; sequence unpacking)
+# Problem: Given a date in the format:
+# "20th Oct 2052"
+#
+# Convert it into:
+# "2052-10-20"
+#
+# The input contains:
+# - Day with a suffix (st, nd, rd, or th)
+# - Three-letter month
+# - Four-digit year
+# --------------------------------------------------------------------------------------------
+# * CONCEPT : .zfill(width) adds zeros (0) to the left side of a string until it reaches the specified length.
+def reform_date(date):
+    months = {
+        "Jan": "01",
+        "Feb": "02",
+        "Mar": "03",
+        "Apr": "04",
+        "May": "05",
+        "Jun": "06",
+        "Jul": "07",
+        "Aug": "08",
+        "Sep": "09",
+        "Oct": "10",
+        "Nov": "11",
+        "Dec": "12"
+    }
+    day,month,year = date.split()           # * Sequence unpacking
+    day = day[:-2]                          # Removed the last 2 ch
+    day = day.zfill(2)
+    return year + "-" + months[month] + "-" + day
+print(reform_date("20th Oct 2052"))
+
+print("----------------------20-----------------------")
+# --------------------------------------------------------------------------------------------
+# *** VVI (Binary String,convert binary stirng to integer & reverse)
+# Problem: Given two binary strings, return their sum as a binary string.
+#
+# Input:
+# a = "11"
+# b = "1"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# * HINT
+# The inputs are strings containing only 0 and 1.
+# Perform binary addition, not string concatenation.
+# Binary addition means adding numbers represented in base 2.
+#
+# '11' in binary --> 3 in decimal
+# '1' in binary  --> 1 in decimal
+#
+# Addition: 3 + 1 = 4 (decimal) --> 100 (binary)
+#
+# The output must also be a binary string: "100".
+
+# * CONCEPT :
+# * int(s, 2) converts a binary string to an integer.
+# * bin(n) converts an integer to a binary string.
+# * [2:] removes the 0b prefix.
+
+def binary_string(a,b):
+    num1 = int(a,2)
+    num2 = int(b,2)
+    total = num1 + num2
+    return bin(total)[2:]
+print(binary_string("11", '1'))
