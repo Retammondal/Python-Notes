@@ -577,3 +577,366 @@ def binary_string(a,b):
     total = num1 + num2
     return bin(total)[2:]
 print(binary_string("11", '1'))
+
+print("----------------------21-----------------------")
+# --------------------------------------------------------------------------------------------
+# *** VVI
+# Problem: Given two non-negative integers represented as strings, return their product as a string.
+# You should not convert the entire input strings directly into integers.
+#
+# Input:
+# num1 = "12"
+# num2 = "3"
+#
+# Output: '36'
+# --------------------------------------------------------------------------------------------
+# School like multiplication
+#      12
+#    × 36
+#    ----
+#      72    (12 × 6)
+#     360    (12 × 3, shifted left)
+#    ----
+#     432
+def multiply(num1,num2):
+    result = [0] * (len(num1)+len(num2))
+    for i,n1 in enumerate(num1[::-1]):
+        carry = 0
+        for j,n2 in enumerate(num2[::-1]):
+            pos = i + j
+            mul = (int(n1) * int(n2)) + carry + result[pos]
+
+            result[pos] = mul % 10
+            carry = mul // 10
+        result[i + len(num2)] += carry
+    return "".join(map(str, result[::-1])).lstrip('0')
+print(multiply("12","36"))
+
+print("----------------------22-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI(Learnt dict comprehension; start=1 for starting index 1 rather than 0)
+# Problem: Given an array of integers, replace every element with its rank.
+#
+# Rules:
+# - The smallest number gets rank 1.
+# - The second-smallest distinct number gets rank 2.
+# - Equal numbers must have equal ranks.
+# - Ranks should be consecutive.
+#
+# Input:
+# arr = [40, 10, 20, 30]
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+def rank(arr):
+    sorted_arr = sorted(set(arr))
+    rank = {}
+    for i,num in enumerate(sorted_arr):
+        rank[num] = i + 1
+
+    for i in range(len(arr)):
+        arr[i] = rank[arr[i]]
+    return arr
+print(rank([40, 10, 20, 30]))
+print(rank([40, 10, 10, 20, 30]))
+
+# -------------------------------------------------
+# Method 2 :
+def rank(arr):
+    rank_arr = {ch: i for i,ch in enumerate(sorted(set(arr)), start=1)}
+    return [rank_arr[num] for num in arr]
+print(rank([40, 10, 20, 30]))
+print(rank([40, 10, 10, 20, 30]))
+
+print("----------------------23-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given a matrix with m rows and n columns, reshape it into a matrix with r rows and c columns.
+# The order of elements must remain the same.
+# If reshaping is not possible, return the original matrix.
+#
+# Input:
+mat = [
+    [1, 2],
+    [3, 4]
+]
+#
+# r = 1
+# c = 4
+#
+# Output: [[1,2,3,4]]
+# --------------------------------------------------------------------------------------------
+def reshape(matrix, r, c):
+    row = len(matrix)
+    col = len(matrix[0])
+
+    if row * col != r * c:
+        return matrix
+
+    update_matrix = []
+    curr_row = []
+    for i in range(row):
+        for j in range(col):
+            curr_row.append(matrix[i][j])
+            if len(curr_row) == c:
+                update_matrix.append(curr_row)
+                curr_row = []
+    
+    return update_matrix
+print(reshape(mat,1,4))
+print(reshape(mat,4,1))
+
+print("----------------------24-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI(Ihave done..method 2 implemention also good)
+# Problem: Given a binary matrix containing only 0 and 1, perform two operations:
+# 1. Reverse every row horizontally.
+# 2. Invert every element (0 becomes 1, and 1 becomes 0).
+# Return the modified matrix.
+#
+# Input:
+image = [
+    [1, 1, 0],
+    [1, 0, 1],
+    [0, 0, 0]
+]
+
+# Output:
+# [
+#     [1, 0, 0],
+#     [0, 1, 0],
+#     [1, 1, 1]
+# ]
+# -------------------------------------------------------------------------------------------
+# Method 1 :
+def flip(image):
+    if not image or not image[0]:
+        return image
+
+    row = len(image)
+    col = len(image[0])
+
+    for i in range(row):
+        image[i].reverse()
+        for j in range(col):
+            image[i][j] = 1 if image[i][j] == 0 else 0
+    return image
+image = [
+    [1, 1, 0],
+    [1, 0, 1],
+    [0, 0, 0]
+]
+print(flip(image))
+
+# -----------------------------------------------------
+# Method 2 :
+# * BIT : b/w 0 and 1 if want to reverse then just do ^ 1
+def flip(image):
+    for row in image:
+        left = 0
+        right = len(row) - 1
+        while left <= right:
+            if row[left] == row[right]:                      
+                row[left] = row[right] = row[left] ^ 1      # * WHY? -- if they are not equal reverse
+                                                            # again 0^1 so ultimately they will be same
+            left += 1
+            right -= 1
+    return image
+image = [
+    [1, 1, 0],
+    [1, 0, 1],
+    [0, 0, 0]
+]
+print(flip(image))
+
+print("----------------------25-----------------------")
+# --------------------------------------------------------------------------------------------
+# *** VVI (Method 1 done by me...Method 2 idea is very nice...)
+# Problem: You are given a matrix initially filled with zeros.
+# You are also given a list of operations. Each operation contains two numbers [ri, ci].
+#
+# For every operation:
+# - Increase all elements in row ri by 1.
+# - Increase all elements in column ci by 1.
+# Return the total number of cells containing odd values after all operations.
+#
+# Input:
+# m = 2
+# n = 3
+#
+indices = [
+    [0, 1],
+    [1, 1]
+]
+#
+# output: 6
+# --------------------------------------------------------------------------------------------
+# Create an m × n matrix filled with zeros.
+# Loops one for rows update and one for columns update
+def operation_sindoor(m,n,operations):
+    matrix = [[0]*n for _ in range(m)]
+    odd_count = 0
+    for row,col in operations:
+        for i in range(n):
+            matrix[row][i] += 1
+            if matrix[row][i] % 2 != 0:
+                odd_count += 1
+            else:
+                odd_count -= 1
+         
+        for i in range(m):
+            matrix[i][col] += 1
+            if matrix[i][col] % 2 != 0:
+                odd_count += 1
+            else:
+                odd_count -= 1
+    return odd_count
+print(operation_sindoor(2,3,indices))
+
+# ------------------------------------------------------
+# * Method 2 :
+# LIttle use of brain -- as we are told only to get odd nums count
+# all start with zero so rather than creating matrix and checking in all
+# You don't need to know the actual values inside the matrix.
+# You only need to know whether each row and column has been incremented an odd or even number of times.
+def operation_sindoor_fast(m,n,operations):
+    row_odd = [0] * m                   # It's kind of represation of row1,row2,...
+    col_odd = [0] * n
+    for r,c in operations:
+        row_odd[r] ^= 1                 # make odd that whole row (1=odd, 0=even)
+        col_odd[c] ^= 1
+    
+    odd_rows = sum(row_odd)
+    odd_cols = sum(col_odd)
+
+    even_rows = m - odd_rows
+    even_cols = n - odd_cols
+
+    total_odd_count = (odd_rows * even_cols) + (even_rows * odd_cols)
+    total_even_count = (odd_rows * odd_cols) + (even_rows * even_cols)
+    return total_odd_count, total_even_count
+print(operation_sindoor(2,3,indices))   
+
+print("----------------------26-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given an integer array, find the index where the absolute difference between:
+# - Average of elements from index 0 to i.
+# - Average of elements from index i+1 to the end.
+# is minimum.
+# Use integer division when calculating averages.
+# If the right part is empty, its average is considered zero.
+#
+# Input:
+# nums = [2, 5, 3, 9, 5, 3]
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+def average_find(nums):
+    if not nums:
+        return -1
+
+    left_count = 0
+    right_count = len(nums)
+    left_sum = 0
+    right_sum = sum(nums)
+    min_avg = float('inf')
+    ans = -1
+
+    for i in range(len(nums)):
+        left_count += 1
+        left_sum += nums[i]
+        right_count -= 1
+        right_sum -= nums[i]
+
+        left_avg = left_sum // left_count
+        if right_count == 0:
+            right_avg = 0
+        else:
+            right_avg = right_sum // right_count
+        
+        diff = abs(right_avg - left_avg)
+        if diff < min_avg:
+            ans = i
+            min_avg = diff
+    return ans
+
+print(average_find([2, 5, 3, 9, 5, 3]))  # 3
+print(average_find([5, 5]))               # 0
+print(average_find([0]))                  # 0
+
+# -----------------------------------------------------
+# Method 2 :
+# Rather than left and right sum we can also check by left sum and rightsum = total-leftsum
+
+print("----------------------27-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given an encoded string, decode it using the following mapping:
+# 1  -> a
+# 2  -> b
+# ...
+# 9  -> i
+#
+# 10# -> j
+# 11# -> k
+# ...
+# 26# -> z
+#
+# Return the decoded string.
+#
+# Input:
+# s = "10#11#12"
+#
+# Output:
+# "jkab"
+# --------------------------------------------------------------------------------------------
+# If s[i+2] == '#', take 2 digits (s[i:i+2]) and move i by 3.
+# Otherwise, take 1 digit (s[i]) and move i by 1.
+# ASCII of 'a' = 97
+def decode(s):
+    result = []
+    i = 0
+    while i < len(s):
+        if i < len(s)-2 and s[i+2] == "#":
+            result.append(chr(96+int(s[i:i+2])))
+            i += 3
+        else:
+            result.append(chr(96+int(s[i])))
+            i += 1
+
+    return "".join(result)
+print(decode("10#11#12"))  # jkab
+print(decode("1326#"))     # acz
+print(decode("25#"))       # y
+print(decode("12"))        # ab
+
+print("----------------------28-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI (Learnt string.ascii_lowercase)
+# Problem: Given a string containing lowercase English letters and ?,
+# replace every ? with a lowercase letter such that no two adjacent characters are equal.
+#
+# Return any valid string.
+#
+# Input:
+# s = "?zs"
+#
+# Output:
+# "azs"
+# --------------------------------------------------------------------------------------------
+# * CONCEPT : Use string.ascii_lowercase to get all lowercase letters.
+
+import string
+def decode(s):
+    chars = list(s)
+    letters = string.ascii_lowercase
+    for i in range(len(s)):
+        if chars[i] == "?":
+            for ch in letters:
+                left = (i > 0 and chars[i-1] == ch)
+                right = (i < len(chars)-1 and chars[i+1] == ch)
+
+                if not left and not right:
+                    chars[i] = ch
+                    break
+    return "".join(chars)
+print(decode("?zs"))
+print(decode("a?bs"))
