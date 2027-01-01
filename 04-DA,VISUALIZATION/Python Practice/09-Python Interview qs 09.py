@@ -262,3 +262,132 @@ def formation(text,word):
         possible.append(available_count // required_count)
     return min(possible)
 print(formation("loonbalxballpoon", "balloon"))
+
+print("----------------------9-----------------------")
+# --------------------------------------------------------------------------------------------
+# *** VVI(Good Quesstion..Brain+logic)
+# Problem: You are given an integer array queries and an integer intLength.
+# For every query, find the queries[i]-th smallest positive palindrome having exactly intLength digits.
+# If no such palindrome exists, return -1.
+#
+# Input:
+# queries = [1, 2, 3, 4, 5]
+# intLength = 3
+#
+# Output: [101, 111, 121, 131, 141]
+# --------------------------------------------------------------------------------------------
+# A palindrome reads the same forward and backward.
+# For example, with intLength = 3: 101; 111; 121; 131; 141
+# We only need to determine the first half (including the middle)
+# First Half Lenght = (length+1)//2
+# First Half = start + (k-1)
+# Start = 10 ** (half Lenght - 1)
+# - Odd length (3): Mirror the first half, excluding its last digit.
+#   - 14 → 141
+# - Even length (4): Mirror the entire first half.
+#   - 10 → 1001
+
+def kthPalindrome(queries, intLength):
+    half_length = (intLength + 1) // 2
+    start = 10 ** (half_length - 1)
+    end_limit = 10 ** half_length
+    result = []
+
+    for query in queries:
+        prefix = start + query - 1                  # for 3 : 10+3-1 = 12
+        if prefix >= end_limit:
+            result.append(-1)
+            continue
+        
+        left = str(prefix)
+        if intLength % 2 == 0:
+            palindrome = left + left[::-1]
+        else:
+            palindrome = left + left[:-1][::-1]
+        result.append(int(palindrome))
+    return result
+print(kthPalindrome([1, 2, 3, 4, 5], 3))
+print(kthPalindrome([1, 2, 3, 4, 5], 7))
+
+print("----------------------10-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem: Given an integer array arr and an integer difference,
+# find the length of the longest subsequence where the difference between consecutive selected elements is equal to difference.
+#
+# A subsequence does not need to be contiguous, but the relative order must be maintained.
+#
+# Input:
+# arr = [1, 2, 3, 4]
+# difference = 1
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# * Hint :
+# Instead of checking every previous element, use a dictionary.
+# For every element num, think about:
+# What previous value do you need? (num - difference)
+# What is the longest subsequence ending at that previous value?
+# How can you extend its length by 1?
+def check(arr,diff):
+    subsequence = {}
+    ans = 0
+
+    for num in arr:
+        prev = num - diff
+        subsequence[num] = subsequence.get(prev, 0) + 1
+        ans = max(ans, subsequence[num])
+    return ans,subsequence
+print(check([1, 2, 3, 4], 1))
+print(check([1, 2, 3, 4, 45, 46, 47, 48, 49], 1))       # {1: 1, 2: 2, 3: 3, 4: 4, 45: 1, 46: 2, 47: 3, 48: 4, 49: 5}
+
+print("----------------------11-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem: There are n friends sitting in a circle, numbered from 1 to n.
+# Starting from friend 1, count k friends clockwise. The k-th friend is eliminated.
+# Continue until only one friend remains.
+# Return the winner's number.
+#
+# Input:
+# n = 5
+# k = 2
+# --------------------------------------------------------------------------------------------
+# Circle means for indexing i have to take %
+def winner(n,k):
+    positions = [i for i in range(1,n+1)]
+    index = 0
+    while len(positions) > 1:
+        index = (index + k - 1 ) % len(positions)
+        positions.pop(index)
+
+    return positions[0]
+print(winner(5,2))
+
+print("----------------------12-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given two strings s1 and s2 of equal length, determine whether one string can break the other.
+#
+# A string x can break string y if, after sorting both strings,
+# every character in x is greater than or equal to the corresponding character in y.
+#
+# Input:
+# s1 = "abc"
+# s2 = "xya"
+#
+# Output:
+# True
+# --------------------------------------------------------------------------------------------
+def checkIfCanBreak(s1,s2):
+    s1 = sorted(s1)
+    s2 = sorted(s2)
+    first_break = True
+    second_break = True
+
+    for i in range(len(s1)):
+        if s1[i] < s2[i]:
+            first_break = False
+        if s2[i] < s1[i]:
+            second_break = False
+    return first_break or second_break
+print(checkIfCanBreak('abc', 'xya'))

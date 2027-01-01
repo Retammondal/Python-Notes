@@ -170,7 +170,27 @@ plt.title("Marks Distribution Frequency")
 # ===========================================================================
 plt.close('all')  # Close all previous plots
 
+x = [1, 2, 3, 4, 5]
+y = [10, 20, 15, 30, 25]
 
+plt.plot(x, y, linestyle="-", label="Solid")
+
+plt.plot(
+    x,
+    [12,18,22,28,32],
+    linestyle="--",
+    label="Dashed"
+)
+
+plt.plot(
+    x,
+    [8,15,12,22,27],
+    linestyle=":",
+    label="Dotted"
+)
+
+plt.legend()
+plt.show()
 
 
 
