@@ -190,13 +190,8 @@ plt.plot(
 )
 
 plt.legend()
-plt.show()
 
 
+# ===========================================================================
+plt.close('all')  # Close all previous plots
 
-
-
-
-
-
-plt.show()

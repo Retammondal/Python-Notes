@@ -391,3 +391,264 @@ def checkIfCanBreak(s1,s2):
             second_break = False
     return first_break or second_break
 print(checkIfCanBreak('abc', 'xya'))
+
+print("----------------------13-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI(Method 1 done by me....Method 2 is also good)
+# * (Learnt map(int,array) auto converts it to integer; for loop over tuple)
+# Problem: You are given two times in the format "HH:MM".
+# Convert current into correct using the minimum number of operations.
+#
+# In one operation, you can add:
+# - 1 minute
+# - 5 minutes
+# - 15 minutes
+# - 60 minutes
+# Return the minimum number of operations.
+#
+# Input:
+# current = "02:30"
+# correct = "04:35"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# Hour diff, min diff = directly minus of both ❌
+# current = "02:50" ; correct = "04:20"
+# hours = 4 - 2       # 2
+# minutes = 20 - 50   # -30
+def correctTime(current,correct):
+    current_time = current.split(":")
+    correct_time = correct.split(":")
+
+    h1,m1 = map(int, current_time)
+    h2,m2 = map(int, correct_time)
+
+    time_diff_sec = (h2-h1)*60 + (m2-m1)
+    if time_diff_sec < 0:                   # To give the crossing day things
+        time_diff_sec += 24*60
+
+    hour_diff = time_diff_sec // 60
+    min_diff = time_diff_sec % 60
+
+    operations = 0
+    operations += hour_diff
+    while min_diff:
+        if min_diff >= 15:
+            operations += min_diff // 15
+            min_diff %= 15
+        elif min_diff >= 5:
+            operations += min_diff // 5
+            min_diff %= 5
+        else:
+            operations += min_diff
+            min_diff = 0
+    return operations
+print(correctTime("02:30","04:35"))  # 3
+print(correctTime("02:50","04:20"))  # 3
+print(correctTime("02:30","02:34"))  # 4
+print(correctTime("23:50","00:10"))  # 2 (crosses midnight)
+print(correctTime("23:50","23:10"))  # 25 (crosses a day)
+
+# ---------------------------------------------------------------
+# * Method 2 :
+def correctTime(current, correct):
+    h1, m1 = map(int, current.split(":"))
+    h2, m2 = map(int, correct.split(":"))
+
+    diff_minutes = (h2 - h1) * 60 + (m2 - m1)
+    if diff_minutes < 0:  # Remove if crossing midnight isn't allowed
+        diff_minutes += 24 * 60
+
+    operations = 0
+    for step in (60, 15, 5, 1):
+        operations += diff_minutes // step
+        diff_minutes %= step
+
+    return operations
+
+print(correctTime("02:30","04:35"))  # 3
+print(correctTime("02:50","04:20"))  # 3
+print(correctTime("02:30","02:34"))  # 4
+print(correctTime("23:50","00:10"))  # 2 (crosses midnight)
+print(correctTime("23:50","23:10"))  # 25 (crosses a day)
+
+# * Explanation:
+# 1. (60, 15, 5, 1) is a tuple.
+# 2. The loop processes each element from left to right.
+# 3. 'step' holds the current element during each iteration.
+# 4. No index or range() is required.
+
+# * General Syntax:
+# for variable in (value1, value2, value3):
+#     statement
+
+# Note:
+# Tuples are ordered and immutable (cannot be modified).
+# Use this approach when you want to iterate over fixed values.
+
+print("----------------------14-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI(Done by me)
+# * LEARNT :
+# * string.ascii_lowercase, _uppercase, _letters
+# * max(array,default=)
+# Problem: Given a string containing lowercase English letters:
+# 1. Find the vowel that appears most frequently.
+# 2. Find the consonant that appears most frequently.
+# 3. Return the sum of their frequencies.
+# If there are no vowels or no consonants, use zero for that category.
+#
+# Input:
+# s = "successes"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+import string
+def category(s):
+    vowels = "aeiouAEIOU"
+    consonants = "".join(char for char in string.ascii_letters if char not in vowels)
+
+    vowels_freq = {}
+    cons_freq = {}
+
+    for char in s:
+        if char in vowels:
+            vowels_freq[char] = vowels_freq.get(char,0) + 1
+        elif char in consonants:
+            cons_freq[char] = cons_freq.get(char,0) + 1
+    
+    vowels_freq_count = sorted(vowels_freq.values(), reverse=True)
+    cons_freq_count = sorted(cons_freq.values(), reverse=True)
+    
+    return (
+        (vowels_freq_count[0] if len(vowels_freq_count) > 0 else 0) +
+        (cons_freq_count[0] if len(cons_freq_count) > 0 else 0)
+    )
+print(category("successes"))  # 6
+print(category("banana"))     # 5 
+print(category("aaabbb"))     # 6 
+print(category("a"))          # 1 
+print(category(""))           # 0
+
+# -----------------------------------------------------------------
+# Method 2 :
+# * CONCEPT :
+# max([]) --> Empty Array --> Error!
+# max([], default=0) --> 0
+# * If the list is empty, returns 0.
+# *     Otherwise, returns the maximum element.
+def category(s):
+    vowels = "aeiouAEIOU"
+
+    vowels_freq = {}
+    cons_freq = {}
+
+    for char in s:
+        if char in vowels:
+            vowels_freq[char] = vowels_freq.get(char,0) + 1
+        elif "a" <= char <= "z" or "A" <= char <= "Z":
+            cons_freq[char] = cons_freq.get(char,0) + 1
+    
+    return max(vowels_freq.values(), default=0) + max(cons_freq.values(), default=0)
+print(category("successes"))  # 6
+print(category("banana"))     # 5 
+print(category("aaabbb"))     # 6 
+print(category("a"))          # 1 
+print(category(""))           # 0
+
+print("----------------------15-----------------------")
+# --------------------------------------------------------------------------------------------
+# * VVI
+# Problem: Given a binary string, find the maximum length of a balanced substring.
+#
+# A balanced substring contains:
+# - Some number of consecutive 0s.
+# - Followed by the same number of consecutive 1s.
+# The two groups must be adjacent.
+#
+# Input:
+# s = "00111"
+#
+# Output:
+# --------------------------------------------------------------------------------------------
+# * Hint :
+# Step 1: Count consecutive 0s.
+# Step 2: When 1s start appearing, count consecutive 1s.
+# Step 3: Think about this:
+# If you have 2 zeros and 3 ones, how many balanced pairs can you form?
+# Can min(zeros, ones) help?
+# Step 4: Each balanced substring has equal numbers of 0s and 1s.
+def balanced(s):
+    zeros = 0
+    ones = 0
+    max_len = 0
+    for char in s:
+        if char == "0":
+            if ones > 0:                # If after any 1 ; 0 came; start from 0 again
+                zeros = 0
+                ones = 0
+            zeros += 1
+        else:
+            ones += 1
+            max_len = max(max_len, 2 * min(ones,zeros))
+    return max_len
+print(balanced("00111"))
+print(balanced("0011100011101"))
+
+print("----------------------16-----------------------")
+# --------------------------------------------------------------------------------------------
+# Problem: Given a binary string containing only 0 and 1,
+# find the minimum number of character changes required to make the string alternating.
+#
+# An alternating string has no two adjacent equal characters.
+#
+# Input:
+# s = "0100"
+#
+# Output: 1
+# --------------------------------------------------------------------------------------------
+# Method 1 :
+# If two sides are not equal, then change.
+# But for min changes we have to go from both left and right side once...
+
+# * Method 2 :
+# Binary string contain only 0 and 1 can only by 0101 or 1010 
+def change(s):
+    changes1 = 0
+    changes2 = 0
+    for i,char in enumerate(s):
+        if i % 2 == 0:              # Even indexed positions
+            if char != '0':
+                changes1 += 1
+            else:
+                changes2 += 1
+        else:
+            if char == '0':
+                changes1 += 1
+            else:
+                changes2 += 1
+    return min(changes1, changes2)
+print(change("0100"))   # 1
+print(change("00100"))  # 2
+print(change("10"))     # 0
+print(change("1111"))   # 2
+print(change(""))       # 0
+
+# ------------------------------------------------
+# Method 3 :
+# More refined version of Method 2
+# Every character in s matches either "0101..." or "1010...", 
+# never both—which means changes1 + changes2 == len(s) always holds.
+def change(s):
+    changes1 = 0
+    for i,char in enumerate(s):
+        expected = '0' if i % 2 == 0 else '1'
+        if char != expected:
+            changes1 += 1
+    return min(changes1, len(s)-changes1)
+
+print(change("0100"))   # 1
+print(change("00100"))  # 2
+print(change("10"))     # 0
+print(change("1111"))   # 2
+print(change(""))       # 0
